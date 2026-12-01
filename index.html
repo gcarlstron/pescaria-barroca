@@ -339,10 +339,50 @@ function saveLocal() {
   try { localStorage.setItem(LKEY, JSON.stringify(S)); localSaveOk = true; } catch (e) { localSaveOk = false; }
 }
 
-/* ================= Armazenamento: banco compartilhado ou aparelho ================= */
+/* ================= Sincronização (Firebase Firestore) ================= */
+// Cole aqui o firebaseConfig do seu projeto (Console do Firebase → Configurações do projeto → Seus apps).
+// Esses valores identificam o projeto e podem ficar públicos; quem protege os dados são as regras do Firestore.
+const FIREBASE_CONFIG = null;
+const FB_VER = '10.12.2';
+const GKEY = 'pesca-barroca-grupo';
+let fbPromise = null, syncState = '';
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error('Falha ao carregar ' + src));
+    document.head.appendChild(s);
+  });
+}
+function loadFirebase() {
+  if (!fbPromise) {
+    fbPromise = (async () => {
+      await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app-compat.js`);
+      await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore-compat.js`);
+      firebase.initializeApp(FIREBASE_CONFIG);
+      const fs = firebase.firestore();
+      // Guarda os dados no aparelho: funciona sem sinal e envia quando a internet voltar.
+      try { await fs.enablePersistence({synchronizeTabs: true}); } catch (e) {}
+      return fs;
+    })();
+    fbPromise.catch(() => { fbPromise = null; });
+  }
+  return fbPromise;
+}
+const codeFromText = t => {
+  const m = /grupo=([a-z0-9]{16,40})/.exec(t || '');
+  if (m) return m[1];
+  const s = String(t || '').trim().toLowerCase();
+  return /^[a-z0-9]{16,40}$/.test(s) ? s : '';
+};
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+const groupLink = code => location.href.split('#')[0] + '#grupo=' + code;
+function setHash(h) { try { history.replaceState(null, '', location.href.split('#')[0] + h); } catch (e) {} }
+
+/* ================= Armazenamento: banco do grupo ou aparelho ================= */
 const Store = {
-  mode: 'local', db: null, chains: {},
-  ref(col, id) { return col === 'config' ? this.db.doc('trip/config') : this.db.collection(col).doc(id); },
+  mode: 'local', db: null, code: '', prefix: '', chains: {}, unsubs: [],
+  col(c) { return this.db.collection(this.prefix + c); },
+  ref(col, id) { return col === 'config' ? this.db.doc(this.prefix + 'trip/config') : this.col(col).doc(id); },
   queue(key, fn) {
     const p = (this.chains[key] || Promise.resolve()).catch(() => {}).then(fn);
     this.chains[key] = p;
@@ -360,7 +400,7 @@ const Store = {
     return this.queue(key, async () => {
       try { await this.ref(col, id).update(clone(fields)); }
       catch (e) {
-        if (!e || e.code !== 'invalid_argument') throw e;
+        if (!e || (e.code !== 'not-found' && e.code !== 'invalid_argument')) throw e;
         const full = col === 'config' ? S.config : S[col].find(x => x.id === id);
         if (!full) throw e;
         await this.ref(col, id).set(clone(full));
@@ -374,26 +414,33 @@ const Store = {
 };
 function writeErr(e) {
   const code = e && e.code;
-  if (code === 'invalid_argument') { readOnly = true; toast('Você só pode visualizar estes dados'); render(); }
-  else if (code === 'quota_exceeded') toast('O espaço do banco acabou. Apague registros antigos.');
+  if (code === 'permission-denied') { readOnly = true; toast('O banco recusou a gravação. Confira as regras do Firestore.'); render(); }
+  else if (code === 'resource-exhausted') toast('O limite gratuito do banco acabou por hoje. Amanhã volta a funcionar.');
   else toast('Não salvou. Confira a conexão e tente de novo.');
 }
 
+// Grava tudo de uma vez (uma única operação no banco).
 async function writeAll(d) {
-  const db = Store.db;
-  let done = 0;
-  const total = 1 + COLS.reduce((t, c) => t + d[c].length, 0);
-  const tick = () => { done++; if (done % 10 === 0) toast(`Salvando... ${done}/${total}`); };
-  await db.doc('trip/config').set(clone(d.config)); tick();
+  const batch = Store.db.batch();
+  batch.set(Store.ref('config'), clone(d.config));
   for (const c of COLS) {
     const keep = new Set(d[c].map(x => x.id));
-    for (const old of S[c].slice()) if (!keep.has(old.id)) await db.collection(c).doc(old.id).delete();
-    for (const x of d[c]) { await db.collection(c).doc(x.id).set(clone(x)); tick(); }
+    S[c].forEach(old => { if (!keep.has(old.id)) batch.delete(Store.ref(c, old.id)); });
+    d[c].forEach(x => batch.set(Store.ref(c, x.id), clone(x)));
   }
+  toast('Salvando no grupo...');
+  await batch.commit();
+}
+
+function updatePill() {
+  $('#syncPill').textContent = Store.mode !== 'shared' ? '📱 Neste aparelho'
+    : readOnly ? '👁️ Só leitura'
+    : syncState === 'offline' ? '☁️ Sem sinal: sincroniza depois' : '☁️ Sincronizado';
 }
 
 function subscribe() {
-  const db = Store.db;
+  Store.unsubs.forEach(u => u()); Store.unsubs = [];
+  ready = false; slow = false;
   const need = new Set(['config', ...COLS]);
   const timer = setTimeout(() => { if (!ready) { slow = true; render(); } }, 10000);
   const got = k => {
@@ -401,16 +448,47 @@ function subscribe() {
     if (!need.size && !ready) { ready = true; slow = false; clearTimeout(timer); }
     scheduleRender();
   };
-  const fail = e => { clearTimeout(timer); ready = true; showBanner('Não consegui ler os dados do grupo agora. Recarregue a página mais tarde.'); scheduleRender(); };
-  db.doc('trip/config').onSnapshot(s => {
+  const fail = e => {
+    clearTimeout(timer); ready = true;
+    if (e && e.code === 'permission-denied') readOnly = true;
+    showBanner('Não consegui ler os dados do grupo agora. Recarregue a página mais tarde.');
+    scheduleRender();
+  };
+  Store.unsubs.push(Store.ref('config').onSnapshot({includeMetadataChanges: true}, s => {
+    syncState = s.metadata.fromCache ? 'offline' : 'ok';
+    updatePill();
     cfgExists = s.exists;
     S.config = Object.assign({}, CONFIG_BLANK, s.exists ? s.data() : {});
     got('config');
-  }, fail);
-  COLS.forEach(c => db.collection(c).onSnapshot(snap => {
+  }, fail));
+  COLS.forEach(c => Store.unsubs.push(Store.col(c).onSnapshot(snap => {
     S[c] = snap.docs.map(d => Object.assign({}, d.data(), {id: d.id}));
     got(c);
-  }, fail));
+  }, fail)));
+}
+
+async function connectGroup(code) {
+  const fs = await loadFirebase();
+  Store.unsubs.forEach(u => u()); Store.unsubs = [];
+  Object.assign(Store, {mode: 'shared', db: fs, code, prefix: `grupos/${code}/`, chains: {}});
+  readOnly = false; cfgExists = true; syncState = '';
+  try { localStorage.setItem(GKEY, code); } catch (e) {}
+  setHash('#grupo=' + code);
+  S = normalize(null); openItems.clear();
+  showBanner('');
+  subscribe(); render();
+}
+function leaveGroup() {
+  Store.unsubs.forEach(u => u()); Store.unsubs = [];
+  Object.assign(Store, {code: '', prefix: '', chains: {}});
+  try { localStorage.removeItem(GKEY); } catch (e) {}
+  setHash('');
+  ready = true; readOnly = false;
+  startLocal();
+}
+function localData() {
+  try { const d = JSON.parse(localStorage.getItem(LKEY)); if (d && d.config) return normalize(d); } catch (e) {}
+  return defaultData();
 }
 
 /* ================= Utilidades ================= */
@@ -560,9 +638,10 @@ function rInfo() {
   const tips = richLines(c.tips);
   let h = '';
   if (Store.mode === 'shared' && !cfgExists && !S.people.length && !S.items.length && !S.checklist.length) {
-    h += `<div class="card note"><h2>Nenhum dado salvo ainda</h2>
-      <p class="small">O banco do grupo está vazio. Carregue o modelo da pescaria (checklist, compras, pessoas e roteiro) para começar.</p>
-      ${readOnly ? '' : '<div class="btns"><button class="btn pri" data-act="seed">Carregar modelo da pescaria</button></div>'}</div>`;
+    h += `<div class="card note"><h2>Grupo vazio</h2>
+      <p class="small">Este grupo ainda não tem dados. Envie o que já está neste aparelho ou comece com o modelo da pescaria (checklist, compras, pessoas e roteiro).</p>
+      ${readOnly ? '' : `<div class="btns"><button class="btn pri" data-act="seedLocal">Enviar os dados deste aparelho</button>
+        <button class="btn" data-act="seed">Começar com o modelo</button></div>`}</div>`;
   }
   h += `
   <div class="grid3">
@@ -885,6 +964,21 @@ function rPesca() {
   return h;
 }
 
+function rSync() {
+  const head = '<h2>Sincronizar com o grupo</h2>';
+  if (!FIREBASE_CONFIG) return `<div class="card">${head}
+    <p class="small muted">A sincronização ainda não foi ligada neste site. Enquanto isso, use "Baixar configurações" e "Importar arquivo" no fim desta página.</p></div>`;
+  if (Store.mode === 'shared') return `<div class="card">${head}
+    <p class="small">✅ Conectado ao grupo. O que alguém muda aparece para todo mundo. Sem sinal, o app guarda o que você marcar e envia quando a internet voltar.</p>
+    <p class="small muted">Quem tiver o link do grupo consegue ver e editar tudo. Mande só para quem vai na pescaria.</p>
+    <div class="btns"><button class="btn pri" data-act="copyGroup">🔗 Copiar link do grupo</button>
+      <button class="btn danger" data-act="leaveGroup">Sair do grupo</button></div></div>`;
+  return `<div class="card">${head}
+    <p class="small">Agora os dados estão só neste aparelho. Crie um grupo para todo mundo ver e marcar as mesmas coisas, ou entre no grupo que alguém já criou.</p>
+    <div class="btns"><button class="btn pri" data-act="createGroup">Criar grupo com os dados deste aparelho</button></div>
+    <form class="add" data-form="joingroup"><input type="text" name="g" id="joinGroup" placeholder="Cole o link ou o código do grupo" autocomplete="off"><button class="btn">Entrar</button></form></div>`;
+}
+
 function rAjustes() {
   const c = S.config;
   const fld = (k, label, o = {}) => `<label class="${o.full ? 'full' : ''}">${label}${o.area
@@ -896,8 +990,8 @@ function rAjustes() {
     const max = Math.max(nd, +sel || 1);
     return [...Array(max)].map((_, k) => `<option value="${k + 1}" ${+sel === k + 1 ? 'selected' : ''}>${esc(dayLabel(k + 1, true))}</option>`).join('');
   };
-  let h = '';
-  if (readOnly) h += '<div class="card note small">Você está vendo os dados do grupo em modo leitura. Peça ao organizador acesso de edição para mudar alguma coisa.</div>';
+  let h = rSync();
+  if (readOnly) h += '<div class="card note small">O banco recusou a gravação, então os dados estão só para leitura. Confira as regras do Firestore.</div>';
   h += `
   <div class="card">
     <h2>Viagem</h2>
@@ -1045,7 +1139,7 @@ function render() {
   if (!VIEWS[UI.tab]) UI.tab = 'info';
   $('#tabs').innerHTML = TABS.map(([id, label, ic]) =>
     `<button data-tab="${id}" class="${UI.tab === id ? 'on' : ''}" ${UI.tab === id ? 'aria-current="page"' : ''}><span class="ic" aria-hidden="true">${ic}</span>${label}</button>`).join('');
-  $('#syncPill').textContent = Store.mode === 'shared' ? (readOnly ? '👁️ Só leitura' : '☁️ Grupo') : '📱 Neste aparelho';
+  updatePill();
   if (!S || (Store.mode === 'shared' && !ready)) {
     $('#app').innerHTML = `<div class="card empty">${slow ? 'Os dados do grupo estão demorando para chegar. Confira a conexão; a página continua tentando.' : 'Carregando os dados do grupo...'}</div>`;
     return;
@@ -1148,8 +1242,13 @@ $('#app').addEventListener('change', e => {
 
 $('#app').addEventListener('submit', e => {
   e.preventDefault();
-  if (readOnly) return toast('Você só pode visualizar estes dados');
   const fm = e.target, d = new FormData(fm);
+  if (fm.dataset.form === 'joingroup') {
+    const code = codeFromText(d.get('g'));
+    if (!code) return toast('Esse link ou código de grupo não é válido');
+    return connectGroup(code).then(() => toast('Você entrou no grupo'), () => toast('Não consegui conectar. Confira a internet.'));
+  }
+  if (readOnly) return toast('Você só pode visualizar estes dados');
   if (fm.dataset.form === 'addck') {
     const t = String(d.get('t') || '').trim(); if (!t) return;
     const o = {id: 'c' + uid(), sec: fm.dataset.sec, grp: d.get('grp') || 'Extras', text: t, d: false, w: '', order: nextOrder(S.checklist)};
@@ -1201,13 +1300,6 @@ async function exportBackup(onlyConfig) {
   else { data = {kind: 'backup', v: 2, exportedAt: new Date().toISOString(), config: S.config}; COLS.forEach(c => data[c] = S[c]); }
   const json = JSON.stringify(data, null, 2);
   const filename = onlyConfig ? `pescaria-configuracoes-${day}.json` : `pescaria-backup-${day}.json`;
-  if (window.claude) {
-    const dl = await window.claude.use('downloads').catch(() => null);
-    if (!dl) return toast('Este aparelho não permite baixar arquivos aqui');
-    try { await dl.save({filename, data: json}); toast('Backup salvo'); }
-    catch (err) { if (err && err.code !== 'declined') toast('Não consegui salvar o arquivo'); }
-    return;
-  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([json], {type: 'application/json'}));
   a.download = filename;
@@ -1272,10 +1364,25 @@ $('#app').addEventListener('click', async e => {
       if (!await ask('Apagar tudo deste aparelho e voltar ao modelo inicial da pescaria?', 'Apagar')) return;
       S = defaultData(); saveLocal(); openItems.clear(); render(); return toast('Modelo inicial restaurado');
     case 'seed':
-      if (!await ask('Carregar o modelo da pescaria no banco do grupo?', 'Carregar')) return;
+    case 'seedLocal':
+      if (!await ask(act === 'seed' ? 'Carregar o modelo da pescaria no grupo?' : 'Enviar para o grupo os dados que estão neste aparelho?', 'Enviar')) return;
       b.disabled = true;
-      try { await writeAll(defaultData()); toast('Modelo carregado'); } catch (err) { writeErr(err); b.disabled = false; }
+      try { await writeAll(act === 'seed' ? defaultData() : localData()); toast('Dados enviados para o grupo'); } catch (err) { writeErr(err); b.disabled = false; }
       return;
+    case 'copyGroup': return shareText(groupLink(Store.code));
+    case 'leaveGroup':
+      if (!await ask('Sair do grupo? Este aparelho volta a mostrar só os dados dele. O grupo continua existindo para os outros.', 'Sair')) return;
+      leaveGroup(); return toast('Você saiu do grupo');
+    case 'createGroup': {
+      if (!await ask('Criar um grupo novo com os dados deste aparelho? Depois é só copiar o link e mandar para o pessoal.', 'Criar grupo')) return;
+      const mine = clone(S);
+      try {
+        await connectGroup(newCode());
+        await writeAll(mine);
+        toast('Grupo criado. Toque em "Copiar link do grupo" e mande no WhatsApp.');
+      } catch (err) { if (Store.mode === 'shared') writeErr(err); else toast('Não consegui criar o grupo. Confira a internet.'); }
+      return;
+    }
   }
 });
 
@@ -1300,28 +1407,24 @@ $('#importFile').addEventListener('change', async e => {
 /* ================= Início ================= */
 function startLocal(note) {
   Store.mode = 'local';
-  let d = null;
-  try { d = JSON.parse(localStorage.getItem(LKEY)); } catch (e) {}
-  S = d && d.config ? normalize(d) : defaultData();
-  if (note) showBanner(note);
+  S = localData();
+  showBanner(note || '');
   render();
 }
 async function boot() {
-  // Publicado no Claude: usa o banco compartilhado. Arquivo local: usa o aparelho.
-  const claude = window.claude;
-  if (!claude || typeof claude.use !== 'function') return startLocal();
+  // Com grupo (link #grupo=... ou grupo salvo): dados no Firestore. Sem grupo: dados no aparelho.
+  let saved = '';
+  try { saved = localStorage.getItem(GKEY) || ''; } catch (e) {}
+  const code = codeFromText(location.hash) || saved;
+  if (!FIREBASE_CONFIG || !code) return startLocal();
   render();
-  const db = await claude.use('db').catch(() => null);
-  if (!db) return startLocal('Sem acesso ao banco do grupo agora: o que você marcar fica só neste aparelho.');
-  Store.mode = 'shared'; Store.db = db;
-  S = normalize(null);
-  subscribe();
-  const user = await claude.use('user').catch(() => null);
-  if (user && typeof user.can === 'function') {
-    const can = await user.can('data.write').catch(() => null);
-    if (can === false) { readOnly = true; scheduleRender(); }
-  }
+  try { await connectGroup(code); }
+  catch (e) { startLocal('Não consegui conectar ao grupo agora (sem internet?). Mostrando os dados deste aparelho; recarregue quando tiver sinal.'); }
 }
+window.addEventListener('hashchange', () => {
+  const code = codeFromText(location.hash);
+  if (FIREBASE_CONFIG && code && code !== Store.code) connectGroup(code).catch(() => toast('Não consegui conectar. Confira a internet.'));
+});
 boot();
 setInterval(countdown, 60000);
 </script>
