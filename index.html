@@ -103,6 +103,14 @@ details>summary::-webkit-details-marker{display:none}
 .ck.done label span{color:var(--muted);text-decoration:line-through}
 .ck select.who{width:auto;max-width:42%;font-size:12px;padding:4px 6px}
 .ck input[type=text]{flex:1}
+.ck.na label span{color:var(--muted);text-decoration:line-through;opacity:.7}
+.nachip{font-size:11.5px;padding:4px 9px;white-space:nowrap;flex:none}
+.mepick{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:8px}
+.mepick select{flex:1;width:auto;font-weight:400}
+.prog{display:grid;grid-template-columns:minmax(0,1fr) 90px 48px;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 0;text-align:left;cursor:pointer;color:var(--ink);font-size:14px}
+.prog:last-child{border-bottom:0}
+.prog.on>span:first-child{font-weight:700;color:var(--brand)}
+.prog b{text-align:right;font-variant-numeric:tabular-nums}
 .x{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
 .x:hover{color:var(--warn)}
 form.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -207,7 +215,7 @@ const SECS = [
   {id: 'pesca', title: 'Pescaria de barranco', icon: '🎣'},
   {id: 'churras', title: 'Churrasco & cozinha', icon: '🔥'},
   {id: 'bebidas', title: 'Bebidas & conservação', icon: '🧊'},
-  {id: 'mala', title: 'Mala, chuva & segurança', icon: '🎒', personal: true},
+  {id: 'mala', title: 'Mala, chuva & segurança', icon: '🎒'},
 ];
 const SPECIES_OK = ['Tilápia', 'Tucunaré', 'Carpa', 'Bagre-africano', 'Outra (não nativa)'];
 const SPECIES_NATIVE = ['Traíra', 'Lambari selvagem', 'Jundiá', 'Robalo', 'Outra nativa'];
@@ -277,11 +285,11 @@ const CHECK_DEFAULT = {
     'Definir quem leva coolers, carvão/gelo e caixa de som',
   ]},
   pesca: {
-    'Varas e conjuntos': ['Varas telescópicas / de mão', 'Conjuntos com molinete ou carretilha (ação média/leve)'],
-    'Iscas (espécies permitidas)': ['Massas (doce/salgada)', 'Milho verde', 'Minhoca', 'Iscas artificiais pequenas de superfície/meia-água (tucunaré)', 'Lambari vivo/morto, só com nota fiscal da loja'],
-    'Terminais e ferramentas': ['Anzóis (de preferência sem farpa)', 'Chumbadas', 'Boias', 'Linhas extras', 'Alicate de bico longo', 'Alicate de contenção', 'Passaguá'],
-    'Conforto na margem': ['Cadeiras dobráveis', 'Suportes de vara de chão', 'Guarda-sol', 'Balde / caixa térmica para os peixes'],
-    'Documentos': ['Licença de pesca no celular ou impressa (quem usa molinete/carretilha)', 'Documento oficial com foto'],
+    'Varas e conjuntos': ['*Varas telescópicas / de mão', '*Conjuntos com molinete ou carretilha (ação média/leve)'],
+    'Iscas (espécies permitidas)': ['*Massas (doce/salgada)', '*Milho verde', '*Minhoca', '*Iscas artificiais pequenas de superfície/meia-água (tucunaré)', '*Lambari vivo/morto, só com nota fiscal da loja'],
+    'Terminais e ferramentas': ['*Anzóis (de preferência sem farpa)', '*Chumbadas', '*Boias', '*Linhas extras', 'Alicate de bico longo', 'Alicate de contenção', 'Passaguá'],
+    'Conforto na margem': ['*Cadeira dobrável', '*Suporte de vara de chão', 'Guarda-sol', 'Balde / caixa térmica para os peixes'],
+    'Documentos': ['*Licença de pesca no celular ou impressa (quem usa molinete/carretilha)', '*Documento oficial com foto'],
   },
   churras: {
     'Fogo e grelha': ['Carvão (2 a 3 sacos grandes)', 'Acendedor / álcool em gel', 'Isqueiro', 'Grelha extra', 'Espetos'],
@@ -295,10 +303,10 @@ const CHECK_DEFAULT = {
     'Acessórios': ['Abridor de garrafas', 'Saca-rolhas', 'Copos térmicos', 'Caixa de som (respeitar horário de silêncio)'],
   },
   mala: {
-    'Roupas': ['Camisetas UV', 'Bermudas (sábado de manhã)', 'Moletom / agasalho', 'Calça comprida (noite e domingo)'],
-    'Chuva e terreno molhado': ['Capa de chuva', 'Calçado antiderrapante ou bota', 'Chinelos', 'Sacos zip-lock / estanque para celular'],
-    'Banho': ['Toalhas de banho', 'Roupas de banho'],
-    'Saúde e eletrônicos': ['Repelente', 'Protetor solar', 'Remédios básicos (dor, alergia, estômago)', 'Lanterna / headlamp', 'Régua de tomadas (220V)'],
+    'Roupas': ['*Camisetas UV', '*Bermudas (sábado de manhã)', '*Moletom / agasalho', '*Calça comprida (noite e domingo)'],
+    'Chuva e terreno molhado': ['*Capa de chuva', '*Calçado antiderrapante ou bota', '*Chinelos', '*Saco zip-lock / estanque para o celular'],
+    'Banho': ['*Toalha de banho', '*Roupa de banho'],
+    'Saúde e eletrônicos': ['*Repelente', '*Protetor solar', 'Remédios básicos do grupo (dor, alergia, estômago)', '*Lanterna / headlamp', 'Régua de tomadas (220V)', '*Remédios de uso pessoal', '*Carregador do celular'],
   },
 };
 
@@ -314,11 +322,18 @@ const SCHEDULE_DEFAULT = [
 ].map(([day, time, text], i) => ({id: 's' + (i + 1), day, time, text, order: i}));
 
 const clone = o => JSON.parse(JSON.stringify(o));
+// Itens com "*" no modelo são pessoais: cada pessoa marca o seu.
+const DEFAULT_SCOPE = {};
+SECS.forEach(s => Object.values(CHECK_DEFAULT[s.id]).forEach((list, gi) =>
+  list.forEach((text, ii) => { DEFAULT_SCOPE[`${s.id}.${gi}.${ii}`] = text.startsWith('*') ? 'pessoal' : 'grupo'; })));
 function defaultData() {
   const checklist = [];
   let n = 0;
   SECS.forEach(s => Object.entries(CHECK_DEFAULT[s.id]).forEach(([grp, list], gi) =>
-    list.forEach((text, ii) => checklist.push({id: `${s.id}.${gi}.${ii}`, sec: s.id, grp, text, d: false, w: '', order: n++}))));
+    list.forEach((text, ii) => {
+      const id = `${s.id}.${gi}.${ii}`;
+      checklist.push({id, sec: s.id, grp, text: text.replace(/^\*/, ''), scope: DEFAULT_SCOPE[id], d: false, w: '', dp: {}, order: n++});
+    })));
   return {config: clone(CONFIG_DEFAULT), people: clone(PEOPLE_DEFAULT), items: clone(ITEMS_DEFAULT),
           checklist, catches: [], schedule: clone(SCHEDULE_DEFAULT)};
 }
@@ -515,8 +530,10 @@ const byOrder = (a, b) => ((a.order ?? 0) - (b.order ?? 0)) || String(a.id).loca
 const person = id => S.people.find(p => p.id === id);
 const pname = id => person(id)?.name || '';
 const peopleSorted = () => S.people.slice().sort(byOrder);
-const peopleOpts = (sel, empty) =>
-  `<option value="">${esc(empty)}</option>` + peopleSorted().map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+const peopleOpts = (sel, empty, withAll) =>
+  `<option value="">${esc(empty)}</option>` +
+  (withAll ? `<option value="todos" ${sel === 'todos' ? 'selected' : ''}>Todos</option>` : '') +
+  peopleSorted().map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
 const nextOrder = arr => arr.reduce((m, x) => Math.max(m, x.order ?? 0), -1) + 1;
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -752,54 +769,99 @@ function rLicense() {
   </details>`;
 }
 
+/* Checklist: itens "do grupo" (um ok só, com quem leva) e "pessoais" (cada pessoa marca o seu em dp[pessoa]). */
+const scopeOf = it => it.scope || DEFAULT_SCOPE[it.id] || 'grupo';
+const pstate = (it, pid) => (it.dp || {})[pid];          // true = separado, 'na' = não preciso
+const ckView = () => UI.ckView === 'pessoal' ? 'pessoal' : 'grupo';
+const currentMe = () => person(UI.me) ? UI.me : '';
+const isDone = (it, view, me) => view === 'grupo' ? !!it.d : pstate(it, me) === true;
+const isNA = (it, view, me) => view === 'pessoal' && pstate(it, me) === 'na';
+const whoName = w => w === 'todos' ? 'Todos' : pname(w);
+function countIn(items, view, me) {
+  const valid = items.filter(i => !isNA(i, view, me));
+  return {done: valid.filter(i => isDone(i, view, me)).length, total: valid.length};
+}
+function personalStats(pid) {
+  return countIn(S.checklist.filter(i => scopeOf(i) === 'pessoal'), 'pessoal', pid);
+}
 function rCheck() {
-  const all = S.checklist;
-  const done = all.filter(i => i.d).length;
-  const pct = all.length ? Math.round(done / all.length * 100) : 0;
   const edit = UI.editCheck && !readOnly;
+  const view = ckView(), me = currentMe();
+  const showItems = view === 'grupo' || me;
+  const inView = S.checklist.filter(i => scopeOf(i) === view);
+  const tot = showItems ? countIn(inView, view, me) : {done: 0, total: 0};
   let h = `
   <div class="card">
-    <div class="cat-h"><h2>Checklist</h2><b>${done}/${all.length}</b></div>
-    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="toolbar" style="margin-bottom:10px">
+      <button class="chip ${view === 'grupo' ? 'on' : ''}" data-act="ckView" data-v="grupo">👥 Do grupo</button>
+      <button class="chip ${view === 'pessoal' ? 'on' : ''}" data-act="ckView" data-v="pessoal">👤 Pessoal</button>
+    </div>
+    ${view === 'pessoal' ? `<label class="mepick">Checklist de <select data-ui="me" id="mePick">${peopleOpts(me, 'Escolha a pessoa')}</select></label>` : ''}
+    <p class="muted small">${view === 'grupo'
+      ? 'Coisas de todo mundo: marque quando estiver garantido e escolha quem leva (ou "Todos").'
+      : 'Cada um confere o que vai levar. Toque em "não preciso" no que não vale para você; o item sai da sua conta.'}</p>
+    ${showItems ? `<div class="cat-h" style="margin-top:8px"><span class="small muted">${view === 'grupo' ? 'Itens do grupo' : 'Itens de ' + esc(pname(me))}</span><b>${tot.done}/${tot.total}</b></div>
+      <div class="bar"><i style="width:${tot.total ? Math.round(tot.done / tot.total * 100) : 0}%"></i></div>` : ''}
     <div class="toolbar" style="margin:12px 0 0">
       <button class="chip ${UI.onlyPending ? 'on' : ''}" data-act="togglePending">Só pendentes</button>
       ${readOnly ? '' : `<button class="chip ${edit ? 'on' : ''}" data-act="toggleEdit">✏️ ${edit ? 'Concluir edição' : 'Editar itens'}</button>`}
       <button class="chip" data-act="shareCheck">📤 Copiar pendências</button>
     </div>
   </div>`;
-  SECS.forEach(s => {
-    const groups = groupsOf(s.id);
+  if (!showItems) h += '<div class="card empty">Escolha a pessoa acima para ver o checklist dela.</div>';
+  else SECS.forEach(s => {
+    const groups = groupsOf(s.id).map(g => ({t: g.t, items: g.items.filter(i => scopeOf(i) === view)})).filter(g => g.items.length);
+    if (!groups.length && !edit) return;
     const items = groups.flatMap(g => g.items);
-    const sd = items.filter(i => i.d).length;
+    const sc = countIn(items, view, me);
     const body = groups.map(g => {
-      const its = g.items.filter(it => edit || !UI.onlyPending || !it.d);
+      const its = g.items.filter(it => edit || !UI.onlyPending || (!isDone(it, view, me) && !isNA(it, view, me)));
       if (!its.length) return '';
-      return `<div class="grp"><h3>${esc(g.t)}</h3>${its.map(it => ckRow(it, s, edit)).join('')}</div>`;
-    }).join('') || `<p class="empty">${items.length ? 'Tudo certo por aqui ✅' : 'Nenhum item.'}</p>`;
-    const grpNames = groups.map(g => g.t);
+      return `<div class="grp"><h3>${esc(g.t)}</h3>${its.map(it => ckRow(it, view, me, edit)).join('')}</div>`;
+    }).join('') || `<p class="empty">${items.length ? 'Tudo certo por aqui ✅' : 'Nenhum item nesta parte.'}</p>`;
+    const grpNames = groupsOf(s.id).map(g => g.t);
     if (!grpNames.includes('Extras')) grpNames.push('Extras');
     h += `
     <details class="card sec" data-key="sec:${s.id}" ${UI.closed['sec:' + s.id] ? '' : 'open'}>
-      <summary><span style="font-size:20px" aria-hidden="true">${s.icon}</span><h2>${esc(s.title)}</h2><span class="cnt">${sd}/${items.length}</span></summary>
-      <div class="bar"><i style="width:${items.length ? sd / items.length * 100 : 0}%"></i></div>
-      ${s.personal ? '<p class="muted small">Cada um confere a própria mala.</p>' : ''}
+      <summary><span style="font-size:20px" aria-hidden="true">${s.icon}</span><h2>${esc(s.title)}</h2><span class="cnt">${sc.done}/${sc.total}</span></summary>
+      <div class="bar"><i style="width:${sc.total ? sc.done / sc.total * 100 : 0}%"></i></div>
       ${body}
       ${readOnly ? '' : `<form class="add" data-form="addck" data-sec="${s.id}">
-        <input type="text" name="t" id="add-${s.id}" placeholder="Adicionar item..." autocomplete="off">
-        <select name="grp" aria-label="Grupo">${grpNames.map(g => `<option>${esc(g)}</option>`).join('')}</select>
+        <input type="text" name="t" id="add-${s.id}" placeholder="Adicionar item ${view === 'grupo' ? 'do grupo' : 'pessoal'}..." autocomplete="off">
+        <select name="grp" aria-label="Parte">${grpNames.map(g => `<option>${esc(g)}</option>`).join('')}</select>
         <button class="btn">+</button>
       </form>`}
     </details>`;
   });
+  if (view === 'pessoal' && S.people.length) {
+    h += `<details class="card sec" data-key="sec:progresso" ${UI.closed['sec:progresso'] ? '' : 'open'}>
+      <summary><span style="font-size:20px" aria-hidden="true">📊</span><h2>Como está cada um</h2></summary>
+      <div style="margin-top:6px">${peopleSorted().map(p => {
+        const st = personalStats(p.id), pct = st.total ? Math.round(st.done / st.total * 100) : 0;
+        return `<button class="prog ${p.id === me ? 'on' : ''}" data-act="pickMe" data-id="${esc(p.id)}">
+          <span>${esc(p.name)}</span><span class="bar"><i style="width:${pct}%"></i></span><b>${st.done}/${st.total}</b></button>`;
+      }).join('')}</div>
+    </details>`;
+  }
   return h;
 }
-function ckRow(it, s, edit) {
+function ckRow(it, view, me, edit) {
+  const id = esc(it.id);
   if (edit) return `<div class="ck">
-    <input type="text" data-f="ck.text" data-id="${esc(it.id)}" value="${esc(it.text)}" aria-label="Texto do item">
-    <button class="x" data-act="delck" data-id="${esc(it.id)}" aria-label="Excluir item">×</button></div>`;
-  return `<div class="ck ${it.d ? 'done' : ''}">
-    <label><input type="checkbox" data-f="done" data-id="${esc(it.id)}" ${it.d ? 'checked' : ''}><span>${esc(it.text)}</span></label>
-    ${s.personal ? '' : `<select class="who" data-f="ck.w" data-id="${esc(it.id)}" aria-label="Quem leva">${peopleOpts(it.w, 'quem leva?')}</select>`}
+    <input type="text" data-f="ck.text" data-id="${id}" value="${esc(it.text)}" aria-label="Texto do item">
+    <select class="who" data-f="ck.scope" data-id="${id}" aria-label="Tipo do item">
+      <option value="grupo" ${scopeOf(it) === 'grupo' ? 'selected' : ''}>👥 Grupo</option>
+      <option value="pessoal" ${scopeOf(it) === 'pessoal' ? 'selected' : ''}>👤 Pessoal</option>
+    </select>
+    <button class="x" data-act="delck" data-id="${id}" aria-label="Excluir item">×</button></div>`;
+  if (view === 'grupo') return `<div class="ck ${it.d ? 'done' : ''}">
+    <label><input type="checkbox" data-f="done" data-id="${id}" ${it.d ? 'checked' : ''}><span>${esc(it.text)}</span></label>
+    <select class="who" data-f="ck.w" data-id="${id}" aria-label="Quem leva">${peopleOpts(it.w, 'quem leva?', true)}</select>
+  </div>`;
+  const st = pstate(it, me), na = st === 'na';
+  return `<div class="ck ${st === true ? 'done' : ''} ${na ? 'na' : ''}">
+    <label><input type="checkbox" data-f="pdone" data-id="${id}" ${st === true ? 'checked' : ''} ${na ? 'disabled' : ''}><span>${esc(it.text)}</span></label>
+    <button class="chip nachip ${na ? 'on' : ''}" data-act="pna" data-id="${id}">não preciso</button>
   </div>`;
 }
 
@@ -1094,12 +1156,20 @@ function txtTips() {
   return lines.join('\n');
 }
 function txtCheck() {
-  const lines = ['✅ *Checklist: o que falta*'];
+  const view = ckView(), me = currentMe();
+  if (view === 'pessoal' && !me) {
+    const lines = ['🎒 *Checklist pessoal: como está cada um*', ''];
+    peopleSorted().forEach(p => { const st = personalStats(p.id); lines.push(`${st.done === st.total ? '✅' : '⏳'} ${p.name}: ${st.done}/${st.total}`); });
+    return lines.join('\n');
+  }
+  const title = view === 'grupo' ? '✅ *Checklist do grupo: o que falta*' : `🎒 *Checklist de ${pname(me)}: o que falta*`;
+  const lines = [title];
   SECS.forEach(s => {
-    const its = groupsOf(s.id).flatMap(g => g.items).filter(i => !i.d);
+    const its = groupsOf(s.id).flatMap(g => g.items)
+      .filter(i => scopeOf(i) === view && !isDone(i, view, me) && !isNA(i, view, me));
     if (!its.length) return;
     lines.push('', `${s.icon} *${s.title}*`);
-    its.forEach(i => { const w = pname(i.w); lines.push(`• ${i.text}${w ? ' (' + w + ')' : ''}`); });
+    its.forEach(i => { const w = view === 'grupo' ? whoName(i.w) : ''; lines.push(`• ${i.text}${w ? ' (' + w + ')' : ''}`); });
   });
   if (lines.length === 1) lines.push('Tudo pronto! 🎉');
   return lines.join('\n');
@@ -1197,6 +1267,12 @@ function applyField(el) {
   const f = el.dataset.f, id = el.dataset.id;
   if (!f || !S) return;
   if (readOnly) { toast('Você só pode visualizar estes dados'); return render(); }
+  if (f === 'pdone') {
+    const me = currentMe(), o = S.checklist.find(x => x.id === id);
+    if (!o || !me) return;
+    o.dp = Object.assign({}, o.dp, {[me]: el.checked});
+    Store.patch('checklist', id, {['dp.' + me]: el.checked}); return commit();
+  }
   if (f === 'done' || f === 'buy') {
     const col = f === 'done' ? 'checklist' : 'items', key = f === 'done' ? 'd' : 'bought';
     const o = S[col].find(x => x.id === id); if (!o) return;
@@ -1243,6 +1319,7 @@ $('#app').addEventListener('input', e => {
 $('#app').addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'spSel') return syncSpecies();
+  if (el.dataset.ui) { UI[el.dataset.ui] = el.value; saveUI(); return render(); }
   if (el.dataset.live !== undefined) clearTimeout(liveTimers.get(el.dataset.f));
   applyField(el);
 });
@@ -1258,7 +1335,7 @@ $('#app').addEventListener('submit', e => {
   if (readOnly) return toast('Você só pode visualizar estes dados');
   if (fm.dataset.form === 'addck') {
     const t = String(d.get('t') || '').trim(); if (!t) return;
-    const o = {id: 'c' + uid(), sec: fm.dataset.sec, grp: d.get('grp') || 'Extras', text: t, d: false, w: '', order: nextOrder(S.checklist)};
+    const o = {id: 'c' + uid(), sec: fm.dataset.sec, grp: d.get('grp') || 'Extras', text: t, scope: ckView(), d: false, w: '', dp: {}, order: nextOrder(S.checklist)};
     S.checklist.push(o); Store.create('checklist', o); render();
     $('#add-' + fm.dataset.sec)?.focus();
   }
@@ -1285,7 +1362,7 @@ function configOnly() {
     kind: 'config', v: 2, exportedAt: new Date().toISOString(), config,
     people: S.people.map(({extra, ...p}) => p),
     items: S.items.map(({bought, real, ...i}) => i),
-    checklist: S.checklist.map(({d, ...c}) => c),
+    checklist: S.checklist.map(({d, dp, ...c}) => Object.assign(c, {scope: scopeOf(c)})),
     schedule: S.schedule,
   };
 }
@@ -1295,7 +1372,7 @@ function mergeConfig(cur, inc) {
   const out = {config: Object.assign({}, CONFIG_BLANK, inc.config, {notes: cur.config.notes || ''})};
   out.people = (inc.people || []).map(p => Object.assign({extra: null}, p, keep(cur.people, p.id, ['extra'])));
   out.items = (inc.items || []).map(i => Object.assign({bought: false, real: null}, i, keep(cur.items, i.id, ['bought', 'real'])));
-  out.checklist = (inc.checklist || []).map(c => Object.assign({d: false}, c, keep(cur.checklist, c.id, ['d'])));
+  out.checklist = (inc.checklist || []).map(c => Object.assign({d: false, dp: {}}, c, keep(cur.checklist, c.id, ['d', 'dp'])));
   out.schedule = inc.schedule || [];
   out.catches = cur.catches.filter(c => out.people.some(p => p.id === c.who));
   return normalize(out);
@@ -1318,11 +1395,20 @@ async function exportBackup(onlyConfig) {
 $('#app').addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const id = b.dataset.id, act = b.dataset.act;
-  const writes = ['delck', 'delitem', 'delperson', 'addperson', 'delcatch', 'addsched', 'delsched', 'import', 'reset', 'seed', 'toggleEdit'];
+  const writes = ['delck', 'delitem', 'delperson', 'addperson', 'delcatch', 'addsched', 'delsched', 'import', 'reset', 'seed', 'seedLocal', 'toggleEdit', 'pna'];
   if (readOnly && writes.includes(act)) return toast('Você só pode visualizar estes dados');
   switch (act) {
     case 'goto': UI.tab = b.dataset.tab; saveUI(); render(); window.scrollTo(0, 0); return;
     case 'togglePending': UI.onlyPending = !UI.onlyPending; saveUI(); return render();
+    case 'ckView': UI.ckView = b.dataset.v; saveUI(); return render();
+    case 'pickMe': UI.me = id; UI.ckView = 'pessoal'; saveUI(); render(); window.scrollTo(0, 0); return;
+    case 'pna': {
+      const me = currentMe(), o = S.checklist.find(x => x.id === id);
+      if (!o || !me) return;
+      const v = pstate(o, me) === 'na' ? false : 'na';
+      o.dp = Object.assign({}, o.dp, {[me]: v});
+      Store.patch('checklist', id, {['dp.' + me]: v}); return render();
+    }
     case 'toggleEdit': UI.editCheck = !UI.editCheck; saveUI(); return render();
     case 'fCompras': UI.fCompras = b.dataset.v; saveUI(); return render();
     case 'copyPhone': return shareText(S.config.phone);
