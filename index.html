@@ -1,0 +1,1329 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>Pescaria Barroca</title>
+<style>
+/* Layout: app de uma coluna, abas fixas embaixo, cartões por assunto */
+:root{
+  --bg:#f3f6f2; --card:#ffffff; --ink:#18261c; --muted:#5b6a60; --line:#dbe4dc;
+  --brand:#166534; --on-brand:#ffffff; --brand-soft:#e6f4ea; --hdr:#14532d; --hdr-ink:#f0fdf4;
+  --warn:#b91c1c; --warn-soft:#fdeeee; --info:#1d4ed8; --info-soft:#ebf1fe;
+  --amber:#a16207; --amber-soft:#fdf5e3; --ok:#15803d; --shade:rgba(10,20,14,.45);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 10px rgba(0,0,0,.04);
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1411; --card:#17201b; --ink:#e4ede6; --muted:#97a89c; --line:#2a372f;
+    --brand:#4ade80; --on-brand:#06210f; --brand-soft:#16301f; --hdr:#0f2a1a; --hdr-ink:#dcfce7;
+    --warn:#f87171; --warn-soft:#361b1b; --info:#93b4ff; --info-soft:#1a2440;
+    --amber:#fbbf24; --amber-soft:#33290f; --ok:#4ade80; --shade:rgba(0,0,0,.6);
+    --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1411; --card:#17201b; --ink:#e4ede6; --muted:#97a89c; --line:#2a372f;
+  --brand:#4ade80; --on-brand:#06210f; --brand-soft:#16301f; --hdr:#0f2a1a; --hdr-ink:#dcfce7;
+  --warn:#f87171; --warn-soft:#361b1b; --info:#93b4ff; --info-soft:#1a2440;
+  --amber:#fbbf24; --amber-soft:#33290f; --ok:#4ade80; --shade:rgba(0,0,0,.6);
+  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+a{color:var(--info)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.top{background:var(--hdr);color:var(--hdr-ink);padding:14px 16px}
+.top-in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top-in>div:first-child{min-width:0}
+.top h1{font-size:19px}
+.top .sub{margin:2px 0 0;font-size:13px;opacity:.85}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12.5px;background:rgba(255,255,255,.12);padding:5px 10px;border-radius:999px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:14px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin-bottom:8px}
+.card h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--brand);margin-bottom:6px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.grid3 .card{margin:0}
+.card p{margin:0 0 4px}
+.alert{border-left:4px solid var(--warn);background:var(--warn-soft)}
+.alert h2{color:var(--warn)}
+.tip{border-left:4px solid var(--info);background:var(--info-soft)}
+.tip h2{color:var(--info)}
+.note{border-left:4px solid var(--amber);background:var(--amber-soft)}
+.clean{margin:0;padding-left:18px}
+.clean li{margin:4px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;text-decoration:none;color:var(--ink);font-size:14px}
+.btn.pri{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.btn.danger{color:var(--warn)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:active{transform:translateY(1px)}
+.linkbtn{border:0;background:none;color:var(--info);padding:0;cursor:pointer;text-decoration:underline;font-size:13px}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.timeline li:last-child{border-bottom:0}
+.timeline b{color:var(--brand);font-variant-numeric:tabular-nums}
+.day{font-weight:600;margin:10px 0 2px}
+.day:first-of-type{margin-top:0}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);resize:vertical}
+input:not([type=checkbox]),select{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--bg);min-width:0;width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);flex:none;margin:0}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:10px;padding:10px}
+.stat small{display:block;color:var(--muted);font-size:12px}
+.stat b{font-size:18px;font-variant-numeric:tabular-nums}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+.sec>summary{display:flex;align-items:center;gap:10px}
+.sec>summary h2{margin:0;flex:1}
+.sec>summary .cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sec>summary::after{content:"▾";color:var(--muted);transition:transform .15s}
+.sec:not([open])>summary::after{transform:rotate(-90deg)}
+.sec .bar{margin:8px 0 4px}
+.grp{margin-top:12px}
+.grp h3{margin-bottom:2px}
+.ck{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ck:last-child{border-bottom:0}
+.ck label{display:flex;gap:10px;align-items:flex-start;flex:1;cursor:pointer;min-width:0}
+.ck label span{padding-top:1px}
+.ck.done label span{color:var(--muted);text-decoration:line-through}
+.ck select.who{width:auto;max-width:42%;font-size:12px;padding:4px 6px}
+.ck input[type=text]{flex:1}
+.x{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
+.x:hover{color:var(--warn)}
+form.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+form.add input{flex:1 1 180px}
+form.add select{flex:0 1 auto;width:auto}
+.cat-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.cat-h h2{margin:0}
+.cat-h b{font-variant-numeric:tabular-nums}
+.it{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}
+.it>input{margin-top:2px}
+.it details{flex:1;min-width:0}
+.it summary{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.it .n{font-weight:500;min-width:0}
+.it .v{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.it .m{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.it.done .n{text-decoration:line-through;color:var(--muted)}
+.it .real{color:var(--ok);font-size:11px;font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;padding:10px;background:var(--bg);border-radius:10px}
+.card>.fields:first-of-type{margin-top:0}
+.fields label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px;min-width:0}
+.fields .full{grid-column:1/-1}
+.fields .inline{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+.fields input:not([type=checkbox]),.fields select,.fields textarea{background:var(--card);color:var(--ink);font-size:14px}
+.plain{background:none;padding:0}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.prow:last-of-type{border-bottom:0}
+.prow .pix{grid-column:1/-1}
+.prow input.name{font-weight:600}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.srow:last-of-type{border-bottom:0}
+.srow .txt{grid-column:1/-1}
+.sw{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px}
+.person .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.nums>div{background:var(--bg);border-radius:10px;padding:8px;min-width:0}
+.nums small{display:block;font-size:11px;color:var(--muted)}
+.nums b{font-variant-numeric:tabular-nums}
+.nums input{padding:4px 6px;font-size:14px;background:var(--card)}
+.pos b,.pos .lbl{color:var(--ok)}
+.neg b,.neg .lbl{color:var(--warn)}
+.lbl{font-size:11px;font-weight:600}
+.tr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tr:last-child{border-bottom:0}
+.tr .arrow{color:var(--muted)}
+.tr .val{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.tr .pix{flex-basis:100%;font-size:12px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--brand-soft);color:var(--brand)}
+.badge.red{background:var(--warn-soft);color:var(--warn)}
+.empty{text-align:center;color:var(--muted);padding:14px 0}
+.banner{max-width:760px;margin:12px auto 0;padding:0 16px}
+.banner>div{border-radius:10px;padding:9px 12px;font-size:13px;background:var(--amber-soft);border:1px solid var(--line)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav.tabs button{flex:1;max-width:130px;min-width:0;border:0;background:transparent;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--muted);cursor:pointer}
+nav.tabs button .ic{font-size:19px;line-height:1.25;filter:grayscale(.6)}
+nav.tabs button.on{color:var(--brand);font-weight:600}
+nav.tabs button.on .ic{filter:none}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#modal{position:fixed;inset:0;background:var(--shade);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
+#modal[hidden]{display:none}
+#modal .box{background:var(--card);border-radius:var(--r);padding:18px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#modal p{margin:0 0 14px}
+#modal .btns{justify-content:flex-end}
+@media (max-width:520px){ .nums{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <h1 id="hTitle">Pescaria</h1>
+      <p class="sub" id="hSub"></p>
+    </div>
+    <div class="pills"><span id="countdown" class="pill"></span><span id="syncPill" class="pill"></span></div>
+  </div>
+</header>
+<div class="banner" id="banner" hidden><div id="bannerText"></div></div>
+<main id="app"><div class="card empty">Carregando...</div></main>
+<nav class="tabs" id="tabs"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" hidden><div class="box" role="dialog" aria-modal="true"><p id="modalText"></p>
+  <div class="btns"><button class="btn" data-cancel>Cancelar</button><button class="btn pri" data-ok>Confirmar</button></div></div></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+document.documentElement.lang = 'pt-BR';
+
+/* ================= Modelo inicial (usado no arquivo local) ================= */
+const LKEY = 'pesca-barroca-v2', UKEY = 'pesca-barroca-ui';
+const CATS = ['Hospedagem', 'Churrasco', 'Bebidas', 'Pescaria', 'Outros'];
+const COLS = ['people', 'items', 'checklist', 'catches', 'schedule'];
+const SECS = [
+  {id: 'antes', title: 'Antes de sair', icon: '🧭'},
+  {id: 'pesca', title: 'Pescaria de barranco', icon: '🎣'},
+  {id: 'churras', title: 'Churrasco & cozinha', icon: '🔥'},
+  {id: 'bebidas', title: 'Bebidas & conservação', icon: '🧊'},
+  {id: 'mala', title: 'Mala, chuva & segurança', icon: '🎒', personal: true},
+];
+const SPECIES_OK = ['Tilápia', 'Tucunaré', 'Carpa', 'Bagre-africano', 'Outra (não nativa)'];
+const SPECIES_NATIVE = ['Traíra', 'Lambari selvagem', 'Jundiá', 'Robalo', 'Outra nativa'];
+
+const CONFIG_BLANK = {title: '', city: '', place: '', lodging: '', dateStart: '', dateEnd: '', arrival: '', checkin: '', checkout: '',
+  included: '', phone: '', structure: '', mapsQuery: '', weather: '', weatherNote: '', tips: '', notes: ''};
+
+const CONFIG_DEFAULT = {
+  title: 'Pescaria Camping Barroca', city: 'Juquitiba/SP', place: 'Represa da Cachoeira da Fumaça, Juquitiba/SP', lodging: '2 chalés',
+  dateStart: '2026-12-12', dateEnd: '2026-12-13', arrival: '08:00', checkin: '12h às 17h', checkout: 'até 12h',
+  included: 'Café da manhã, roupa de cama e varanda privativa.',
+  phone: '(11) 94803-4655', structure: 'Cozinha compartilhada, churrasqueiras, energia 220V e estacionamento.',
+  mapsQuery: 'Camping Barroca Juquitiba SP',
+  weather: 'Sáb: 18°C a 26°C (trovoadas à tarde)\nDom: 17°C a 21°C (tempo chuvoso)',
+  weatherNote: 'Priorize pesca pela manhã e à noite.',
+  tips: [
+    'Raios e trovoadas: ao primeiro sinal de trovoada, recolham todas as varas da água (vara de carbono atrai descarga elétrica).',
+    'Convivência no barranco: distância segura entre os arremessos, longe da área de banho/caiaques. Nunca deixem anzol ou linha na grama.',
+    'Divisão de compras: definam antes quem leva coolers, carvão/gelo e caixa de som (respeitando o horário de silêncio).',
+    'Sinal de celular: baixem a rota offline no GPS antes de sair de SP.',
+    'Licença de pesca: quem vai usar vara com molinete ou carretilha precisa tirar no gov.br antes da viagem. Só vara de mão é dispensado. Levem também documento com foto.',
+  ].join('\n'),
+  notes: '',
+};
+
+const PEOPLE_DEFAULT = Array.from({length: 8}, (_, i) => ({
+  id: 'p' + (i + 1), name: i === 0 ? 'Organizador' : 'Participante ' + (i + 1), alcohol: true, extra: null, pix: '', lic: '', order: i
+}));
+const LIC = [
+  ['', 'Ainda não sei'],
+  ['mao', 'Só vara de mão (dispensado)'],
+  ['falta', 'Molinete/carretilha: falta tirar'],
+  ['ok', 'Licença tirada'],
+];
+const LIC_URL = 'https://www.gov.br/mpa/pt-br/assuntos/cadastro-registro-e-monitoramento/pescadora-e-pescador-amador-ou-esportivo/solicitar-registro-de-pescador-amador-1';
+
+const ITEMS_DEFAULT = [
+  ['Hospedagem', 'Chalés Família (2 unidades, diária até 4 pessoas)', 'Chalé', 2, 380, 'p1'],
+  ['Churrasco', 'Carne bovina (contrafilé / picanha / fraldinha)', 'kg', 2.5, 58],
+  ['Churrasco', 'Linguiça toscana / calabresa', 'kg', 1.5, 24],
+  ['Churrasco', 'Coração / tulipa de frango', 'kg', 1, 26],
+  ['Churrasco', 'Pão de alho (bandeja 400g)', 'Pct', 3, 14],
+  ['Churrasco', 'Queijo coalho (espeto)', 'Pct', 2, 18],
+  ['Churrasco', 'Carvão vegetal (saco 5kg)', 'Saco', 2, 25],
+  ['Churrasco', 'Acendedor / álcool em gel', 'Un', 1, 12],
+  ['Churrasco', 'Farofa pronta, sal grosso e temperos', 'Kit', 1, 22],
+  ['Churrasco', 'Vinagrete (tomate, cebola, limão, cheiro-verde)', 'Kit', 1, 20],
+  ['Churrasco', 'Descartáveis (pratos, copos, guardanapos, saco de lixo)', 'Kit', 1, 35],
+  ['Bebidas', 'Cerveja (lata 350ml, fardo 12 un)', 'Fardo', 5, 42, '', true],
+  ['Bebidas', 'Refrigerante (garrafa 2L)', 'Un', 4, 10],
+  ['Bebidas', 'Água mineral (fardo 12x 500ml ou galão)', 'Fardo', 2, 16],
+  ['Bebidas', 'Gelo em cubo (saco 5kg)', 'Saco', 3, 15],
+  ['Pescaria', 'Massa pronta para tilápia/carpa', 'Pct', 3, 15],
+  ['Pescaria', 'Milho verde / minhoca / ração', 'Kit', 1, 30],
+  ['Pescaria', 'Lambari vivo/morto (com nota fiscal)', 'Dúzia', 2, 20],
+].map(([cat, name, unit, qty, est, resp = '', alcohol = false], i) => ({
+  id: 'i' + (i + 1), cat, name, unit, qty, est, real: null, resp, bought: false, alcohol, order: i
+}));
+
+const CHECK_DEFAULT = {
+  antes: {'Planejamento': [
+    'Confirmar com o camping a chegada às 8h (antes do check-in) e onde deixar as coisas até liberar os chalés',
+    'Combinar horário e ponto de saída de SP para chegar às 8h',
+    'Baixar a rota offline no GPS (sinal oscila perto da represa)',
+    'Licença de pesca tirada por quem vai usar molinete/carretilha (ver Info)',
+    'Confirmar se os chalés fornecem toalhas',
+    'Definir quem leva coolers, carvão/gelo e caixa de som',
+  ]},
+  pesca: {
+    'Varas e conjuntos': ['Varas telescópicas / de mão', 'Conjuntos com molinete ou carretilha (ação média/leve)'],
+    'Iscas (espécies permitidas)': ['Massas (doce/salgada)', 'Milho verde', 'Minhoca', 'Iscas artificiais pequenas de superfície/meia-água (tucunaré)', 'Lambari vivo/morto, só com nota fiscal da loja'],
+    'Terminais e ferramentas': ['Anzóis (de preferência sem farpa)', 'Chumbadas', 'Boias', 'Linhas extras', 'Alicate de bico longo', 'Alicate de contenção', 'Passaguá'],
+    'Conforto na margem': ['Cadeiras dobráveis', 'Suportes de vara de chão', 'Guarda-sol', 'Balde / caixa térmica para os peixes'],
+    'Documentos': ['Licença de pesca no celular ou impressa (quem usa molinete/carretilha)', 'Documento oficial com foto'],
+  },
+  churras: {
+    'Fogo e grelha': ['Carvão (2 a 3 sacos grandes)', 'Acendedor / álcool em gel', 'Isqueiro', 'Grelha extra', 'Espetos'],
+    'Carnes e acompanhamentos': ['Carnes 3,5 a 4,5 kg (picanha/contrafilé, linguiça, frango)', 'Pão de alho', 'Queijo coalho', 'Farofa', 'Vinagrete', 'Limão'],
+    'Tempero e preparo': ['Sal grosso', 'Temperos', 'Tábua', 'Faca afiada', 'Pegador', 'Papel-alumínio (peixe na grelha)'],
+    'Descartáveis e limpeza': ['Pratos, copos e talheres', 'Guardanapos', 'Papel-toalha', 'Sacos de lixo reforçados (100L)', 'Detergente e esponja'],
+  },
+  bebidas: {
+    'Bebidas': ['Cerveja / destilados', 'Água mineral (bastante)', 'Refrigerantes', 'Sucos'],
+    'Gelo e térmicas': ['Coolers / caixas térmicas grandes', 'Gelo em cubo / escama'],
+    'Acessórios': ['Abridor de garrafas', 'Saca-rolhas', 'Copos térmicos', 'Caixa de som (respeitar horário de silêncio)'],
+  },
+  mala: {
+    'Roupas': ['Camisetas UV', 'Bermudas (sábado de manhã)', 'Moletom / agasalho', 'Calça comprida (noite e domingo)'],
+    'Chuva e terreno molhado': ['Capa de chuva', 'Calçado antiderrapante ou bota', 'Chinelos', 'Sacos zip-lock / estanque para celular'],
+    'Banho': ['Toalhas de banho', 'Roupas de banho'],
+    'Saúde e eletrônicos': ['Repelente', 'Protetor solar', 'Remédios básicos (dor, alergia, estômago)', 'Lanterna / headlamp', 'Régua de tomadas (220V)'],
+  },
+};
+
+const SCHEDULE_DEFAULT = [
+  [1, '~6h30', 'Saída de São Paulo (ajustar pelo tempo de rota no GPS)'],
+  [1, '8h', 'Chegada ao camping: estacionar, montar a base e já curtir o lugar'],
+  [1, '8h–11h', 'Primeira pescaria de barranco (manhã é o melhor horário)'],
+  [1, '12h–17h', 'Check-in nos chalés e almoço / churrasco'],
+  [1, 'Tarde', 'Atenção às trovoadas: ao primeiro sinal, recolher as varas'],
+  [1, 'Noite', 'Pesca noturna e churrasco'],
+  [2, 'Manhã', 'Café da manhã (incluso) e última pescaria'],
+  [2, 'até 12h', 'Check-out e acerto de contas'],
+].map(([day, time, text], i) => ({id: 's' + (i + 1), day, time, text, order: i}));
+
+const clone = o => JSON.parse(JSON.stringify(o));
+function defaultData() {
+  const checklist = [];
+  let n = 0;
+  SECS.forEach(s => Object.entries(CHECK_DEFAULT[s.id]).forEach(([grp, list], gi) =>
+    list.forEach((text, ii) => checklist.push({id: `${s.id}.${gi}.${ii}`, sec: s.id, grp, text, d: false, w: '', order: n++}))));
+  return {config: clone(CONFIG_DEFAULT), people: clone(PEOPLE_DEFAULT), items: clone(ITEMS_DEFAULT),
+          checklist, catches: [], schedule: clone(SCHEDULE_DEFAULT)};
+}
+function normalize(d) {
+  const out = {config: Object.assign({}, CONFIG_BLANK, d && d.config)};
+  COLS.forEach(c => out[c] = Array.isArray(d && d[c]) ? d[c].filter(x => x && x.id) : []);
+  return out;
+}
+
+/* ================= Estado ================= */
+let S = null;                 // dados da viagem
+let ready = false, slow = false, cfgExists = true, readOnly = false;
+let UI = {tab: 'info', closed: {}, onlyPending: false, fCompras: 'all', editCheck: false, lastWho: ''};
+try { Object.assign(UI, JSON.parse(localStorage.getItem(UKEY)) || {}); } catch (e) {}
+const saveUI = () => { try { localStorage.setItem(UKEY, JSON.stringify(UI)); } catch (e) {} };
+let localSaveOk = true;
+function saveLocal() {
+  try { localStorage.setItem(LKEY, JSON.stringify(S)); localSaveOk = true; } catch (e) { localSaveOk = false; }
+}
+
+/* ================= Armazenamento: banco compartilhado ou aparelho ================= */
+const Store = {
+  mode: 'local', db: null, chains: {},
+  ref(col, id) { return col === 'config' ? this.db.doc('trip/config') : this.db.collection(col).doc(id); },
+  queue(key, fn) {
+    const p = (this.chains[key] || Promise.resolve()).catch(() => {}).then(fn);
+    this.chains[key] = p;
+    p.catch(writeErr);
+    return p;
+  },
+  create(col, obj) {
+    if (this.mode !== 'shared') return saveLocal();
+    const body = clone(obj);
+    return this.queue(col + '/' + obj.id, () => this.ref(col, obj.id).set(body));
+  },
+  patch(col, id, fields) {
+    if (this.mode !== 'shared') return saveLocal();
+    const key = col === 'config' ? 'config' : col + '/' + id;
+    return this.queue(key, async () => {
+      try { await this.ref(col, id).update(clone(fields)); }
+      catch (e) {
+        if (!e || e.code !== 'invalid_argument') throw e;
+        const full = col === 'config' ? S.config : S[col].find(x => x.id === id);
+        if (!full) throw e;
+        await this.ref(col, id).set(clone(full));
+      }
+    });
+  },
+  remove(col, id) {
+    if (this.mode !== 'shared') return saveLocal();
+    return this.queue(col + '/' + id, () => this.ref(col, id).delete());
+  },
+};
+function writeErr(e) {
+  const code = e && e.code;
+  if (code === 'invalid_argument') { readOnly = true; toast('Você só pode visualizar estes dados'); render(); }
+  else if (code === 'quota_exceeded') toast('O espaço do banco acabou. Apague registros antigos.');
+  else toast('Não salvou. Confira a conexão e tente de novo.');
+}
+
+async function writeAll(d) {
+  const db = Store.db;
+  let done = 0;
+  const total = 1 + COLS.reduce((t, c) => t + d[c].length, 0);
+  const tick = () => { done++; if (done % 10 === 0) toast(`Salvando... ${done}/${total}`); };
+  await db.doc('trip/config').set(clone(d.config)); tick();
+  for (const c of COLS) {
+    const keep = new Set(d[c].map(x => x.id));
+    for (const old of S[c].slice()) if (!keep.has(old.id)) await db.collection(c).doc(old.id).delete();
+    for (const x of d[c]) { await db.collection(c).doc(x.id).set(clone(x)); tick(); }
+  }
+}
+
+function subscribe() {
+  const db = Store.db;
+  const need = new Set(['config', ...COLS]);
+  const timer = setTimeout(() => { if (!ready) { slow = true; render(); } }, 10000);
+  const got = k => {
+    need.delete(k);
+    if (!need.size && !ready) { ready = true; slow = false; clearTimeout(timer); }
+    scheduleRender();
+  };
+  const fail = e => { clearTimeout(timer); ready = true; showBanner('Não consegui ler os dados do grupo agora. Recarregue a página mais tarde.'); scheduleRender(); };
+  db.doc('trip/config').onSnapshot(s => {
+    cfgExists = s.exists;
+    S.config = Object.assign({}, CONFIG_BLANK, s.exists ? s.data() : {});
+    got('config');
+  }, fail);
+  COLS.forEach(c => db.collection(c).onSnapshot(snap => {
+    S[c] = snap.docs.map(d => Object.assign({}, d.data(), {id: d.id}));
+    got(c);
+  }, fail));
+}
+
+/* ================= Utilidades ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const BRL = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
+const brl = v => BRL.format(Math.round((v || 0) * 100) / 100);
+const num = s => {
+  if (s === '' || s == null) return null;
+  const n = parseFloat(String(s).trim().replace(/\s/g, '').replace(',', '.'));
+  return isFinite(n) ? n : null;
+};
+const fnum = v => v == null ? '' : String(v).replace('.', ',');
+const sum = (a, f) => a.reduce((t, x) => t + (f(x) || 0), 0);
+const byOrder = (a, b) => ((a.order ?? 0) - (b.order ?? 0)) || String(a.id).localeCompare(String(b.id));
+const person = id => S.people.find(p => p.id === id);
+const pname = id => person(id)?.name || '';
+const peopleSorted = () => S.people.slice().sort(byOrder);
+const peopleOpts = (sel, empty) =>
+  `<option value="">${esc(empty)}</option>` + peopleSorted().map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+const nextOrder = arr => arr.reduce((m, x) => Math.max(m, x.order ?? 0), -1) + 1;
+
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const pd = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const dm = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+function dateRange() {
+  const a = pd(S.config.dateStart), b = pd(S.config.dateEnd) || a;
+  if (!a) return '';
+  if (+a === +b) return `${a.getDate()} de ${MESES[a.getMonth()]}`;
+  if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear())
+    return `${a.getDate()} ${Math.round((b - a) / 864e5) === 1 ? 'e' : 'a'} ${b.getDate()} de ${MESES[a.getMonth()]}`;
+  return `${dm(a)} a ${dm(b)}`;
+}
+function numDays() {
+  const a = pd(S.config.dateStart), b = pd(S.config.dateEnd);
+  if (!a) return 2;
+  if (!b || b < a) return 1;
+  return Math.min(7, Math.round((b - a) / 864e5) + 1);
+}
+function dayLabel(k, short) {
+  const a = pd(S.config.dateStart);
+  if (!a) return 'Dia ' + k;
+  const d = new Date(a.getFullYear(), a.getMonth(), a.getDate() + k - 1);
+  return (short ? DIAS[d.getDay()].slice(0, 3).toLowerCase() : DIAS[d.getDay()]) + ' ' + dm(d);
+}
+function hourText(t) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(t || '');
+  return m ? `${+m[1]}h${m[2] === '00' ? '' : m[2]}` : (t || '');
+}
+function phoneDigits() {
+  let d = (S.config.phone || '').replace(/\D/g, '');
+  if (d.length === 10 || d.length === 11) d = '55' + d;
+  return d.length >= 12 ? d : '';
+}
+function richLines(text) {
+  return String(text || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const i = l.indexOf(':');
+    return i > 0 && i < 40 ? `<b>${esc(l.slice(0, i))}:</b>${esc(l.slice(i + 1))}` : esc(l);
+  });
+}
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400);
+}
+function showBanner(msg) { $('#bannerText').textContent = msg; $('#banner').hidden = !msg; }
+function ask(msg, okLabel = 'Confirmar') {
+  return new Promise(res => {
+    const m = $('#modal');
+    $('#modalText').textContent = msg;
+    m.querySelector('[data-ok]').textContent = okLabel;
+    m.hidden = false;
+    m.querySelector('[data-ok]').focus();
+    m.onclick = e => {
+      const ok = e.target.closest('[data-ok]'), cancel = e.target.closest('[data-cancel]') || e.target === m;
+      if (ok || cancel) { m.hidden = true; m.onclick = null; res(!!ok); }
+    };
+  });
+}
+function copyFallback(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); return ok;
+}
+function shareText(text) {
+  // Copiar precisa acontecer dentro do clique, sem await antes.
+  const done = ok => toast(ok ? 'Copiado! Cole no WhatsApp' : 'Não consegui copiar');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => done(true), () => done(copyFallback(text)));
+  } else done(copyFallback(text));
+}
+
+/* ================= Cálculos ================= */
+const unitPrice = it => it.real != null ? it.real : (+it.est || 0);
+const subtotal = it => (+it.qty || 0) * unitPrice(it);
+function calc() {
+  const N = S.people.length || 1;
+  const total = sum(S.items, subtotal);
+  const alc = sum(S.items.filter(i => i.alcohol), subtotal);
+  const drinkers = S.people.filter(p => p.alcohol).length;
+  const fixed = drinkers ? (total - alc) / N : total / N;
+  const alcShare = drinkers ? alc / drinkers : 0;
+  const rows = peopleSorted().map(p => {
+    const due = fixed + (drinkers && p.alcohol ? alcShare : 0);
+    const paidItems = sum(S.items.filter(i => i.resp === p.id && i.bought), subtotal);
+    const paid = paidItems + (+p.extra || 0);
+    return {p, due, paidItems, paid, bal: paid - due};
+  });
+  const pending = S.items.filter(i => !i.bought);
+  return {N, total, alc, drinkers, fixed, alcShare, rows,
+          boughtVal: sum(S.items.filter(i => i.bought), subtotal), pending, pendingVal: sum(pending, subtotal)};
+}
+function transfers(rows) {
+  const deb = rows.filter(r => r.bal < -0.009).map(r => ({p: r.p, v: -r.bal})).sort((a, b) => b.v - a.v);
+  const cred = rows.filter(r => r.bal > 0.009).map(r => ({p: r.p, v: r.bal})).sort((a, b) => b.v - a.v);
+  const out = []; let i = 0, j = 0;
+  while (i < deb.length && j < cred.length) {
+    const v = Math.min(deb[i].v, cred[j].v);
+    if (v > 0.009) out.push({from: deb[i].p, to: cred[j].p, v: Math.round(v * 100) / 100});
+    deb[i].v -= v; cred[j].v -= v;
+    if (deb[i].v < 0.01) i++;
+    if (cred[j].v < 0.01) j++;
+  }
+  return out;
+}
+function groupsOf(secId) {
+  const groups = [];
+  S.checklist.filter(i => i.sec === secId).sort(byOrder).forEach(i => {
+    let g = groups.find(g => g.t === i.grp);
+    if (!g) groups.push(g = {t: i.grp, items: []});
+    g.items.push(i);
+  });
+  return groups;
+}
+
+/* ================= Telas ================= */
+function rInfo() {
+  const c = S.config, ph = phoneDigits();
+  const days = [...Array(numDays())].map((_, k) => k + 1);
+  const sched = S.schedule.slice().sort((a, b) => (a.day - b.day) || byOrder(a, b));
+  const extraDays = [...new Set(sched.map(s => +s.day || 1))].filter(d => !days.includes(d));
+  const weather = richLines(c.weather);
+  const tips = richLines(c.tips);
+  let h = '';
+  if (Store.mode === 'shared' && !cfgExists && !S.people.length && !S.items.length && !S.checklist.length) {
+    h += `<div class="card note"><h2>Nenhum dado salvo ainda</h2>
+      <p class="small">O banco do grupo está vazio. Carregue o modelo da pescaria (checklist, compras, pessoas e roteiro) para começar.</p>
+      ${readOnly ? '' : '<div class="btns"><button class="btn pri" data-act="seed">Carregar modelo da pescaria</button></div>'}</div>`;
+  }
+  h += `
+  <div class="grid3">
+    <div class="card"><h3>Hospedagem${c.lodging ? ' (' + esc(c.lodging) + ')' : ''}</h3>
+      ${c.arrival ? `<p><b>Chegada planejada: ${esc(dayLabel(1, true))} às ${esc(hourText(c.arrival))}</b></p>` : ''}
+      ${c.checkin ? `<p>Check-in: ${esc(c.checkin)}</p>` : ''}
+      ${c.checkout ? `<p>Check-out: ${esc(c.checkout)}</p>` : ''}
+      ${c.included ? `<p class="muted small">Incluso: ${esc(c.included)}</p>` : ''}</div>
+    <div class="card"><h3>Clima previsto</h3>
+      ${weather.map(l => `<p>${l}</p>`).join('') || '<p class="muted small">Sem previsão cadastrada.</p>'}
+      ${c.weatherNote ? `<p class="muted small">${esc(c.weatherNote)}</p>` : ''}</div>
+    <div class="card"><h3>Contato & estrutura</h3>
+      ${c.phone ? `<p>WhatsApp: <span style="user-select:all">${esc(c.phone)}</span></p>` : ''}
+      ${c.structure ? `<p class="muted small">${esc(c.structure)}</p>` : ''}</div>
+  </div>
+
+  <div class="card">
+    <h2>Como chegar e contato</h2>
+    ${c.place ? `<p class="muted small">${esc(c.place)}</p>` : ''}
+    <div class="btns">
+      ${ph ? `<a class="btn pri" href="https://wa.me/${ph}" target="_blank" rel="noopener">💬 WhatsApp do local</a>` : ''}
+      ${ph ? `<button class="btn" data-act="copyPhone">📋 Copiar telefone</button>` : ''}
+      ${c.mapsQuery ? `<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.mapsQuery)}" target="_blank" rel="noopener">🗺️ Google Maps</a>
+      <a class="btn" href="https://waze.com/ul?q=${encodeURIComponent(c.mapsQuery)}" target="_blank" rel="noopener">🚗 Waze</a>` : ''}
+    </div>
+  </div>
+
+  <div class="card alert">
+    <h2>⚠️ Piracema (01/11 a 28/02)</h2>
+    <ul class="clean">
+      <li><b>Proibido capturar, transportar ou guardar espécies nativas</b> (traíra, lambari selvagem, jundiá, robalo). Se fisgar, devolva na hora.</li>
+      <li><b>Permitido pescar espécies não nativas/híbridas</b> (tilápia, tucunaré, carpa, bagre-africano): cota de <b>10 kg + 1 exemplar</b> por pescador.</li>
+      <li><b>Distâncias legais:</b> nada de pesca a menos de 500 m de confluências/desembocaduras nem a menos de 1.500 m de barragens, cachoeiras e corredeiras.</li>
+    </ul>
+  </div>
+
+  ${rLicense()}
+
+  <div class="card">
+    <div class="cat-h"><h2>Roteiro</h2><button class="linkbtn" data-act="goto" data-tab="ajustes">editar</button></div>
+    ${[...days, ...extraDays].map(d => {
+      const its = sched.filter(s => (+s.day || 1) === d);
+      if (!its.length) return '';
+      return `<div class="day">${esc(dayLabel(d))}</div><ul class="timeline">${its.map(s =>
+        `<li><b>${esc(s.time)}</b><span>${esc(s.text)}</span></li>`).join('')}</ul>`;
+    }).join('') || '<p class="muted small">Nenhuma atividade no roteiro. Adicione em Ajustes.</p>'}
+  </div>
+
+  <div class="card tip">
+    <div class="cat-h"><h2>Dicas para o grupo</h2><button class="linkbtn" data-act="goto" data-tab="ajustes">editar</button></div>
+    ${tips.length ? `<ul class="clean">${tips.map(t => `<li>${t}</li>`).join('')}</ul>` : '<p class="muted small">Nenhuma dica cadastrada.</p>'}
+    <div class="btns"><button class="btn" data-act="shareTips">📤 Copiar resumo para o WhatsApp</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Anotações</h2>
+    <textarea id="notes" data-f="cfg.notes" data-live placeholder="Pix do organizador, placas dos carros, quem vai com quem...">${esc(c.notes)}</textarea>
+    ${Store.mode === 'shared' ? '<p class="muted small" style="margin-top:6px">Todo mundo do grupo vê estas anotações.</p>' : ''}
+  </div>`;
+  return h;
+}
+
+function rLicense() {
+  const ps = peopleSorted();
+  const cnt = k => ps.filter(p => (p.lic || '') === k).length;
+  const falta = cnt('falta'), ok = cnt('ok'), mao = cnt('mao'), und = cnt('');
+  const summary = [
+    falta ? `<span class="badge red">${falta} falta tirar</span>` : '',
+    ok ? `<span class="badge">${ok} com licença</span>` : '',
+    mao ? `<span class="badge">${mao} só vara de mão</span>` : '',
+    und ? `<span class="badge" style="opacity:.7">${und} não definido</span>` : '',
+  ].filter(Boolean).join(' ');
+  return `
+  <details class="card sec" data-key="sec:licenca" ${UI.closed['sec:licenca'] ? '' : 'open'}>
+    <summary><span style="font-size:20px" aria-hidden="true">🪪</span><h2>Licença de pesca</h2></summary>
+    <div style="margin-top:8px">${summary}</div>
+    <div class="grp"><h3>Quem precisa</h3>
+      <ul class="clean small">
+        <li><b>Só vara de mão ou linha de mão</b> (vara simples ou telescópica, sem molinete): <b>não precisa</b> de licença.</li>
+        <li><b>Vara com molinete ou carretilha:</b> <b>precisa</b> da Licença de Pescador Amador.</li>
+        <li><b>Aposentados, mulheres com 60 anos ou mais e homens com 65 anos ou mais</b> não pagam a taxa, mas precisam pedir a licença do mesmo jeito.</li>
+      </ul>
+    </div>
+    <div class="grp"><h3>Como tirar</h3>
+      <ol class="clean small" style="padding-left:20px">
+        <li>Entre no gov.br com o CPF (precisa ter conta gov.br).</li>
+        <li>Abra o serviço "Solicitar Licença de Pescador Amador ou Esportivo" no site do Ministério da Pesca.</li>
+        <li>Escolha a modalidade <b>desembarcada</b> (pesca de barranco): <b>R$ 20,00</b>. A embarcada (R$ 60,00) só vale a pena para quem for pescar de barco.</li>
+        <li>Pague a taxa, baixe a licença e guarde no celular ou impressa, junto com um documento com foto.</li>
+      </ol>
+      <p class="muted small" style="margin-top:6px">Vale por 1 ano e não renova sozinha. Tirem com alguns dias de antecedência.</p>
+      <div class="btns"><a class="btn pri" href="${LIC_URL}" target="_blank" rel="noopener">Abrir o serviço no gov.br</a></div>
+    </div>
+    <div class="grp"><h3>Situação de cada um</h3>
+      ${ps.map(p => `<div class="ck">
+        <span style="flex:1;min-width:0">${esc(p.name)}</span>
+        <select class="who" style="max-width:62%" data-f="p.lic" data-id="${esc(p.id)}" aria-label="Licença de ${esc(p.name)}">
+          ${LIC.map(([v, l]) => `<option value="${v}" ${(p.lic || '') === v ? 'selected' : ''}>${l}</option>`).join('')}
+        </select></div>`).join('') || '<p class="muted small">Cadastre as pessoas em Ajustes.</p>'}
+    </div>
+  </details>`;
+}
+
+function rCheck() {
+  const all = S.checklist;
+  const done = all.filter(i => i.d).length;
+  const pct = all.length ? Math.round(done / all.length * 100) : 0;
+  const edit = UI.editCheck && !readOnly;
+  let h = `
+  <div class="card">
+    <div class="cat-h"><h2>Checklist</h2><b>${done}/${all.length}</b></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="toolbar" style="margin:12px 0 0">
+      <button class="chip ${UI.onlyPending ? 'on' : ''}" data-act="togglePending">Só pendentes</button>
+      ${readOnly ? '' : `<button class="chip ${edit ? 'on' : ''}" data-act="toggleEdit">✏️ ${edit ? 'Concluir edição' : 'Editar itens'}</button>`}
+      <button class="chip" data-act="shareCheck">📤 Copiar pendências</button>
+    </div>
+  </div>`;
+  SECS.forEach(s => {
+    const groups = groupsOf(s.id);
+    const items = groups.flatMap(g => g.items);
+    const sd = items.filter(i => i.d).length;
+    const body = groups.map(g => {
+      const its = g.items.filter(it => edit || !UI.onlyPending || !it.d);
+      if (!its.length) return '';
+      return `<div class="grp"><h3>${esc(g.t)}</h3>${its.map(it => ckRow(it, s, edit)).join('')}</div>`;
+    }).join('') || `<p class="empty">${items.length ? 'Tudo certo por aqui ✅' : 'Nenhum item.'}</p>`;
+    const grpNames = groups.map(g => g.t);
+    if (!grpNames.includes('Extras')) grpNames.push('Extras');
+    h += `
+    <details class="card sec" data-key="sec:${s.id}" ${UI.closed['sec:' + s.id] ? '' : 'open'}>
+      <summary><span style="font-size:20px" aria-hidden="true">${s.icon}</span><h2>${esc(s.title)}</h2><span class="cnt">${sd}/${items.length}</span></summary>
+      <div class="bar"><i style="width:${items.length ? sd / items.length * 100 : 0}%"></i></div>
+      ${s.personal ? '<p class="muted small">Cada um confere a própria mala.</p>' : ''}
+      ${body}
+      ${readOnly ? '' : `<form class="add" data-form="addck" data-sec="${s.id}">
+        <input type="text" name="t" id="add-${s.id}" placeholder="Adicionar item..." autocomplete="off">
+        <select name="grp" aria-label="Grupo">${grpNames.map(g => `<option>${esc(g)}</option>`).join('')}</select>
+        <button class="btn">+</button>
+      </form>`}
+    </details>`;
+  });
+  return h;
+}
+function ckRow(it, s, edit) {
+  if (edit) return `<div class="ck">
+    <input type="text" data-f="ck.text" data-id="${esc(it.id)}" value="${esc(it.text)}" aria-label="Texto do item">
+    <button class="x" data-act="delck" data-id="${esc(it.id)}" aria-label="Excluir item">×</button></div>`;
+  return `<div class="ck ${it.d ? 'done' : ''}">
+    <label><input type="checkbox" data-f="done" data-id="${esc(it.id)}" ${it.d ? 'checked' : ''}><span>${esc(it.text)}</span></label>
+    ${s.personal ? '' : `<select class="who" data-f="ck.w" data-id="${esc(it.id)}" aria-label="Quem leva">${peopleOpts(it.w, 'quem leva?')}</select>`}
+  </div>`;
+}
+
+const openItems = new Set();
+function rCompras() {
+  const c = calc();
+  const pctBought = c.total ? Math.round(c.boughtVal / c.total * 100) : 0;
+  const f = UI.fCompras;
+  const cats = [...new Set([...CATS, ...S.items.map(i => i.cat)])];
+  const items = S.items.slice().sort(byOrder);
+  let h = `
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><small>Total</small><b>${brl(c.total)}</b></div>
+      <div class="stat"><small>Por pessoa (rateio igual)</small><b>${brl(c.total / c.N)}</b></div>
+      <div class="stat"><small>Já comprado</small><b>${brl(c.boughtVal)}</b></div>
+      <div class="stat"><small>Itens pendentes</small><b>${c.pending.length}</b></div>
+    </div>
+    <div class="bar" style="margin-top:12px"><i style="width:${pctBought}%"></i></div>
+    <p class="muted small" style="margin-top:8px">Usa o <b>valor real</b> quando preenchido; senão, o estimado. Toque no item para editar.</p>
+  </div>
+  <div class="toolbar">
+    <button class="chip ${f === 'all' ? 'on' : ''}" data-act="fCompras" data-v="all">Todos</button>
+    <button class="chip ${f === 'pend' ? 'on' : ''}" data-act="fCompras" data-v="pend">Pendentes</button>
+    <button class="chip ${f === 'ok' ? 'on' : ''}" data-act="fCompras" data-v="ok">Comprados</button>
+    <button class="chip" data-act="shareCompras">📤 Copiar lista</button>
+  </div>`;
+  cats.forEach(cat => {
+    const all = items.filter(i => i.cat === cat);
+    if (!all.length) return;
+    const its = all.filter(i => f === 'all' || (f === 'pend' ? !i.bought : i.bought));
+    h += `<div class="card">
+      <div class="cat-h"><h2>${esc(cat)}</h2><b>${brl(sum(all, subtotal))}</b></div>
+      ${its.map(i => itemRow(i, cats)).join('') || '<p class="empty small">Nenhum item neste filtro</p>'}
+    </div>`;
+  });
+  if (!readOnly) h += `
+  <div class="card">
+    <h2>Adicionar item</h2>
+    <form data-form="additem" class="fields">
+      <label class="full">Item<input type="text" name="name" id="newItemName" required placeholder="Ex.: Pão francês"></label>
+      <label>Categoria<select name="cat" id="newItemCat">${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select></label>
+      <label>Unidade<input type="text" name="unit" id="newItemUnit" placeholder="Un"></label>
+      <label>Qtd.<input type="text" inputmode="decimal" name="qty" id="newItemQty" value="1"></label>
+      <label>Valor unit. est. (R$)<input type="text" inputmode="decimal" name="est" id="newItemEst" placeholder="0,00"></label>
+      <label class="full">Responsável<select name="resp" id="newItemResp">${peopleOpts('', '—')}</select></label>
+      <div class="full"><button class="btn pri">+ Adicionar</button></div>
+    </form>
+  </div>`;
+  return h;
+}
+function itemRow(it, cats) {
+  const resp = pname(it.resp), id = esc(it.id);
+  return `<div class="it ${it.bought ? 'done' : ''}">
+    <input type="checkbox" data-f="buy" data-id="${id}" ${it.bought ? 'checked' : ''} aria-label="Comprado">
+    <details data-key="it:${id}" ${openItems.has(it.id) ? 'open' : ''}>
+      <summary>
+        <span class="n">${esc(it.name)}${it.alcohol ? ' 🍺' : ''}</span>
+        <span class="v">${brl(subtotal(it))}${it.real != null ? '<br><span class="real">valor real</span>' : ''}</span>
+        <span class="m">${esc(fnum(it.qty))} ${esc(it.unit)} × ${brl(unitPrice(it))} · ${resp ? '👤 ' + esc(resp) : '<i>sem responsável</i>'}</span>
+      </summary>
+      <div class="fields">
+        <label class="full">Item<input type="text" data-f="it.name" data-id="${id}" value="${esc(it.name)}"></label>
+        <label>Categoria<select data-f="it.cat" data-id="${id}">${[...new Set([...cats, it.cat])].map(c => `<option ${c === it.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+        <label>Unidade<input type="text" data-f="it.unit" data-id="${id}" value="${esc(it.unit)}"></label>
+        <label>Qtd.<input type="text" inputmode="decimal" data-f="it.qty" data-id="${id}" value="${esc(fnum(it.qty))}"></label>
+        <label>Valor unit. est. (R$)<input type="text" inputmode="decimal" data-f="it.est" data-id="${id}" value="${esc(fnum(it.est))}"></label>
+        <label>Valor unit. real (R$)<input type="text" inputmode="decimal" data-f="it.real" data-id="${id}" value="${esc(fnum(it.real))}" placeholder="= estimado"></label>
+        <label>Responsável<select data-f="it.resp" data-id="${id}">${peopleOpts(it.resp, '—')}</select></label>
+        <label class="inline full"><input type="checkbox" data-f="it.alcohol" data-id="${id}" ${it.alcohol ? 'checked' : ''}> Bebida alcoólica (rateio só entre quem bebe)</label>
+        ${readOnly ? '' : `<div class="full"><button class="btn danger" data-act="delitem" data-id="${id}">Excluir item</button></div>`}
+      </div>
+    </details>
+  </div>`;
+}
+
+function rAcerto() {
+  const c = calc();
+  const tr = transfers(c.rows);
+  const balSum = sum(c.rows, r => r.bal);
+  let h = `
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><small>Total da viagem</small><b>${brl(c.total)}</b></div>
+      <div class="stat"><small>Cota fixa (todos)</small><b>${brl(c.fixed)}</b></div>
+      <div class="stat"><small>Cota bebida alcoólica</small><b>${brl(c.alcShare)}</b></div>
+      <div class="stat"><small>Quem bebe</small><b>${c.drinkers} de ${S.people.length}</b></div>
+    </div>
+    <p class="muted small" style="margin-top:10px">Cota fixa = (total − bebidas alcoólicas) ÷ ${S.people.length} pessoas. As bebidas alcoólicas (${brl(c.alc)}) são divididas só entre quem bebe.
+    O <b>pago em compras</b> soma os itens marcados como comprados em que a pessoa é a responsável.
+    Nomes, Pix e quem bebe ficam em <button class="linkbtn" data-act="goto" data-tab="ajustes">Ajustes</button>.</p>
+  </div>`;
+  if (c.pending.length) {
+    h += `<div class="card note small"><b>${c.pending.length} itens ainda não estão marcados como comprados (${brl(c.pendingVal)}).</b>
+      O custo deles já entra na cota, então o acerto só fecha quando tudo estiver comprado.</div>`;
+  }
+  h += `<div class="card">
+    <h2>Quem paga quem</h2>
+    ${tr.length ? tr.map(t => `<div class="tr">
+        <b>${esc(t.from.name)}</b><span class="arrow">→</span><b>${esc(t.to.name)}</b><span class="val">${brl(t.v)}</span>
+        ${t.to.pix ? `<span class="pix">Pix de ${esc(t.to.name)}: <span style="user-select:all">${esc(t.to.pix)}</span></span>` : ''}
+      </div>`).join('') : '<p class="empty">Ninguém deve nada por enquanto</p>'}
+    ${Math.abs(balSum) > 0.009 && tr.length ? `<p class="muted small" style="margin-top:8px">Faltam ${brl(-balSum)} em compras ainda não pagas.</p>` : ''}
+    <div class="btns"><button class="btn pri" data-act="shareAcerto">📤 Copiar acerto para o WhatsApp</button></div>
+  </div>`;
+  h += c.rows.map(r => {
+    const p = r.p, b = Math.round(r.bal * 100) / 100, id = esc(p.id);
+    const cls = b > 0 ? 'pos' : b < 0 ? 'neg' : '';
+    return `<div class="card person">
+      <div class="row"><h2 style="margin:0">${esc(p.name)}</h2>${p.alcohol ? '<span class="badge">bebe</span>' : '<span class="badge" style="opacity:.7">não bebe</span>'}</div>
+      <div class="nums">
+        <div><small>Cota devida</small><b>${brl(r.due)}</b></div>
+        <div><small>Pago em compras</small><b>${brl(r.paidItems)}</b></div>
+        <div><small>Outros pagamentos</small><input type="text" inputmode="decimal" data-f="p.extra" data-id="${id}" value="${esc(fnum(p.extra))}" placeholder="0,00" aria-label="Outros pagamentos de ${esc(p.name)}"></div>
+        <div class="${cls}"><small>Saldo</small><b>${brl(Math.abs(b))}</b><div class="lbl">${b > 0 ? 'a receber' : b < 0 ? 'a pagar' : 'quitado'}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+  return h;
+}
+
+function rPesca() {
+  const stats = peopleSorted().map(p => {
+    const cs = S.catches.filter(c => c.who === p.id);
+    const kept = cs.filter(c => c.kept);
+    return {p, n: cs.length, keptKg: sum(kept, c => c.kg), keptN: kept.length, big: Math.max(0, ...cs.map(c => c.kg || 0))};
+  }).filter(s => s.n).sort((a, b) => b.n - a.n || b.big - a.big);
+  const opt = arr => arr.map(s => `<option>${s}</option>`).join('');
+  const fmtTime = ts => { const d = new Date(ts); return isNaN(d) ? '' : DIAS[d.getDay()].slice(0, 3).toLowerCase() + ' ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); };
+  let h = `
+  <div class="card alert small">
+    <b>Piracema:</b> nativas (traíra, lambari selvagem, jundiá, robalo) voltam para a água na hora. Não nativas: até <b>10 kg + 1 exemplar</b> por pescador.
+  </div>`;
+  if (!readOnly) h += `
+  <div class="card">
+    <h2>Registrar peixe</h2>
+    <form data-form="addcatch" class="fields plain">
+      <label>Pescador<select name="who" id="catchWho">${peopleOpts(UI.lastWho, 'Quem pescou?')}</select></label>
+      <label>Espécie<select name="sp" id="spSel">
+        <optgroup label="Permitidas (não nativas)">${opt(SPECIES_OK)}</optgroup>
+        <optgroup label="Nativas: devolver">${opt(SPECIES_NATIVE)}</optgroup>
+      </select></label>
+      <label>Peso (kg)<input type="text" inputmode="decimal" name="kg" id="catchKg" placeholder="opcional"></label>
+      <label>Destino<select name="dest" id="destSel"><option value="solto">Devolvido à água</option><option value="guardado">Guardado</option></select></label>
+      <p class="full small" id="spWarn" style="margin:0;color:var(--warn)" hidden>Espécie nativa: proibido guardar durante a piracema. Devolva na hora.</p>
+      <div class="full"><button class="btn pri">🐟 Registrar</button></div>
+    </form>
+  </div>`;
+  h += `
+  <div class="card">
+    <h2>Placar</h2>
+    ${stats.length ? `<div class="tablewrap"><table><thead><tr><th>Pescador</th><th class="r">Peixes</th><th class="r">Maior</th><th class="r">Guardado</th></tr></thead><tbody>
+      ${stats.map((s, i) => {
+        const over = s.keptKg > 10 && s.keptN > 1;
+        return `<tr><td>${i === 0 ? '🏆 ' : ''}${esc(s.p.name)}</td><td class="r">${s.n}</td><td class="r">${s.big ? fnum(s.big) + ' kg' : '–'}</td>
+        <td class="r" ${over ? 'style="color:var(--warn);font-weight:600"' : ''}>${fnum(Math.round(s.keptKg * 100) / 100)} kg${over ? ' ⚠️' : ''}</td></tr>`;
+      }).join('')}</tbody></table></div>
+      <p class="muted small" style="margin-top:8px">⚠️ = passou da cota de 10 kg (+1 exemplar).</p>` : '<p class="empty">Nenhum peixe ainda. Bora! 🎣</p>'}
+  </div>`;
+  if (S.catches.length) {
+    h += `<div class="card"><h2>Diário de pesca</h2>
+      ${S.catches.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).map(c => `<div class="tr">
+        <span class="muted small">${esc(fmtTime(c.ts))}</span><b>${esc(pname(c.who) || '?')}</b><span>${esc(c.sp)}${c.kg ? ' · ' + esc(fnum(c.kg)) + ' kg' : ''}</span>
+        <span class="badge ${c.native ? 'red' : ''}">${c.kept ? 'guardado' : 'devolvido'}</span>
+        ${readOnly ? '' : `<button class="x" data-act="delcatch" data-id="${esc(c.id)}" aria-label="Remover registro" style="margin-left:auto">×</button>`}
+      </div>`).join('')}
+    </div>`;
+  }
+  return h;
+}
+
+function rAjustes() {
+  const c = S.config;
+  const fld = (k, label, o = {}) => `<label class="${o.full ? 'full' : ''}">${label}${o.area
+    ? `<textarea id="cfg-${k}" data-f="cfg.${k}" data-live rows="${o.rows || 3}">${esc(c[k])}</textarea>`
+    : `<input type="${o.type || 'text'}" id="cfg-${k}" data-f="cfg.${k}" value="${esc(c[k])}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>`}</label>`;
+  const nd = numDays();
+  const sched = S.schedule.slice().sort((a, b) => (a.day - b.day) || byOrder(a, b));
+  const dayOpts = sel => {
+    const max = Math.max(nd, +sel || 1);
+    return [...Array(max)].map((_, k) => `<option value="${k + 1}" ${+sel === k + 1 ? 'selected' : ''}>${esc(dayLabel(k + 1, true))}</option>`).join('');
+  };
+  let h = '';
+  if (readOnly) h += '<div class="card note small">Você está vendo os dados do grupo em modo leitura. Peça ao organizador acesso de edição para mudar alguma coisa.</div>';
+  h += `
+  <div class="card">
+    <h2>Viagem</h2>
+    <div class="fields">
+      ${fld('title', 'Nome da viagem', {full: 1})}
+      ${fld('city', 'Cidade')}
+      ${fld('lodging', 'Hospedagem', {ph: '2 chalés'})}
+      ${fld('place', 'Local / endereço', {full: 1})}
+      ${fld('dateStart', 'Primeiro dia', {type: 'date'})}
+      ${fld('dateEnd', 'Último dia', {type: 'date'})}
+      ${fld('arrival', 'Chegada planejada', {type: 'time'})}
+      ${fld('phone', 'WhatsApp do local')}
+      ${fld('checkin', 'Check-in')}
+      ${fld('checkout', 'Check-out')}
+      ${fld('mapsQuery', 'Busca no Google Maps / Waze', {full: 1})}
+      ${fld('included', 'O que está incluso', {full: 1, area: 1, rows: 2})}
+      ${fld('structure', 'Estrutura do local', {full: 1, area: 1, rows: 2})}
+      ${fld('weather', 'Clima previsto (uma linha por dia)', {full: 1, area: 1, rows: 3})}
+      ${fld('weatherNote', 'Observação do clima', {full: 1})}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cat-h"><h2>Pessoas</h2><span class="muted small">${S.people.length} no grupo</span></div>
+    <p class="muted small">Todo mundo entra no rateio. Desmarque "bebe" para quem não divide a bebida alcoólica.</p>
+    ${peopleSorted().map(p => { const id = esc(p.id); return `<div class="prow">
+      <input type="text" class="name" data-f="p.name" data-id="${id}" value="${esc(p.name)}" aria-label="Nome">
+      <label class="sw"><input type="checkbox" data-f="p.alcohol" data-id="${id}" ${p.alcohol ? 'checked' : ''}> bebe</label>
+      ${readOnly ? '<span></span>' : `<button class="x" data-act="delperson" data-id="${id}" aria-label="Remover ${esc(p.name)}">×</button>`}
+      <input type="text" class="pix" data-f="p.pix" data-id="${id}" value="${esc(p.pix)}" placeholder="Chave Pix (opcional)" aria-label="Chave Pix de ${esc(p.name)}">
+    </div>`; }).join('')}
+    ${readOnly ? '' : '<div class="btns"><button class="btn" data-act="addperson">+ Adicionar pessoa</button></div>'}
+  </div>
+
+  <div class="card">
+    <h2>Roteiro</h2>
+    <p class="muted small">Horário é texto livre (ex.: 8h, Tarde, até 12h). Os dias seguem as datas da viagem.</p>
+    ${sched.map(s => { const id = esc(s.id); return `<div class="srow">
+      <select data-f="sch.day" data-id="${id}" aria-label="Dia">${dayOpts(s.day)}</select>
+      <input type="text" data-f="sch.time" data-id="${id}" value="${esc(s.time)}" placeholder="Horário" aria-label="Horário">
+      ${readOnly ? '<span></span>' : `<button class="x" data-act="delsched" data-id="${id}" aria-label="Remover atividade">×</button>`}
+      <input type="text" class="txt" data-f="sch.text" data-id="${id}" value="${esc(s.text)}" placeholder="O que acontece" aria-label="Atividade">
+    </div>`; }).join('') || '<p class="empty small">Nenhuma atividade.</p>'}
+    ${readOnly ? '' : '<div class="btns"><button class="btn" data-act="addsched">+ Adicionar atividade</button></div>'}
+  </div>
+
+  <div class="card">
+    <h2>Dicas para o grupo</h2>
+    <div class="fields plain">${fld('tips', 'Uma dica por linha. O texto antes de ":" fica em negrito.', {full: 1, area: 1, rows: 7})}</div>
+  </div>
+
+  <div class="card">
+    <h2>Checklist e compras</h2>
+    <p class="small">Para editar os itens do checklist, abra o <button class="linkbtn" data-act="goto" data-tab="check">Checklist</button> e toque em "Editar itens".
+    Os itens de compra se editam tocando neles em <button class="linkbtn" data-act="goto" data-tab="compras">Compras</button>.</p>
+  </div>
+
+  <div class="card note">
+    <h2>Dados</h2>
+    ${Store.mode === 'shared'
+      ? '<p class="small">Os dados ficam salvos no banco do grupo. Quem tem acesso de edição vê e altera as mesmas informações, em tempo real.</p>'
+      : `<p class="small">Os dados ficam salvos <b>neste aparelho</b>, no navegador.</p>
+         ${localSaveOk ? '' : '<p class="small" style="color:var(--warn)"><b>Atenção:</b> este navegador não está deixando salvar. Baixe o backup antes de fechar.</p>'}`}
+    <ul class="clean small">
+      <li><b>Configurações:</b> viagem, pessoas, Pix, roteiro, dicas e as listas de checklist e compras, sem as marcações. Mande o arquivo no grupo; quem importar fica com tudo igual e não perde o que já marcou.</li>
+      <li><b>Backup completo:</b> tudo, inclusive marcações, valores pagos e peixes. Serve para trocar de aparelho.</li>
+    </ul>
+    <div class="btns">
+      <button class="btn pri" data-act="exportConfig">⬇️ Baixar configurações</button>
+      <button class="btn" data-act="export">💾 Baixar backup completo</button>
+      ${readOnly ? '' : '<button class="btn" data-act="import">📂 Importar arquivo</button>'}
+      ${Store.mode === 'local' ? '<button class="btn danger" data-act="reset">↺ Voltar ao modelo inicial</button>' : ''}
+    </div>
+  </div>`;
+  return h;
+}
+
+/* ================= Textos para o WhatsApp ================= */
+function txtTips() {
+  const c = S.config;
+  const lines = [`🎣 *${c.title || 'Pescaria'}*`];
+  const when = [c.city, dateRange()].filter(Boolean).join(' · ');
+  if (when) lines.push('📍 ' + when);
+  if (c.arrival) lines.push(`🚗 Chegada: ${dayLabel(1, true)} às *${hourText(c.arrival)}*${c.checkout ? ' · check-out ' + c.checkout : ''}`);
+  lines.push('', '⚠️ *Piracema:* nativas (traíra, lambari selvagem, jundiá, robalo) voltam para a água. Não nativas: até 10 kg + 1 exemplar por pescador.');
+  const falta = peopleSorted().filter(p => p.lic === 'falta').map(p => p.name);
+  lines.push('🪪 *Licença:* só vara de mão não precisa. Com molinete/carretilha precisa: gov.br, "Solicitar Licença de Pescador Amador", modalidade desembarcada (R$ 20).' + (falta.length ? ` Falta tirar: ${falta.join(', ')}.` : ''));
+  lines.push(LIC_URL);
+  String(c.tips || '').split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+    const i = l.indexOf(':');
+    lines.push(i > 0 && i < 40 ? `• *${l.slice(0, i)}:*${l.slice(i + 1)}` : '• ' + l);
+  });
+  return lines.join('\n');
+}
+function txtCheck() {
+  const lines = ['✅ *Checklist: o que falta*'];
+  SECS.forEach(s => {
+    const its = groupsOf(s.id).flatMap(g => g.items).filter(i => !i.d);
+    if (!its.length) return;
+    lines.push('', `${s.icon} *${s.title}*`);
+    its.forEach(i => { const w = pname(i.w); lines.push(`• ${i.text}${w ? ' (' + w + ')' : ''}`); });
+  });
+  if (lines.length === 1) lines.push('Tudo pronto! 🎉');
+  return lines.join('\n');
+}
+function txtCompras() {
+  const lines = [`🛒 *Compras: ${S.config.title || 'Pescaria'}*`];
+  const items = S.items.slice().sort(byOrder);
+  [...peopleSorted().map(p => [p.id, p.name]), ['', 'Sem responsável']].forEach(([id, name]) => {
+    const its = items.filter(i => (i.resp || '') === id);
+    if (!its.length) return;
+    lines.push('', `👤 *${name}*`);
+    its.forEach(i => lines.push(`${i.bought ? '✅' : '⏳'} ${i.name}: ${fnum(i.qty)} ${i.unit} (${brl(subtotal(i))})`));
+  });
+  const c = calc();
+  lines.push('', `Total: *${brl(c.total)}* · por pessoa: ${brl(c.total / c.N)}`);
+  return lines.join('\n');
+}
+function txtAcerto() {
+  const c = calc(), tr = transfers(c.rows);
+  const lines = [`💰 *Acerto: ${S.config.title || 'Pescaria'}*`, `Total: ${brl(c.total)}`, `Cota fixa: ${brl(c.fixed)}`];
+  if (c.alc) lines.push(`+ bebida alcoólica (${c.drinkers} pessoas): ${brl(c.alcShare)}`);
+  lines.push('');
+  if (tr.length) {
+    lines.push('*Transferências:*');
+    tr.forEach(t => lines.push(`• ${t.from.name} → ${t.to.name}: *${brl(t.v)}*${t.to.pix ? ' (Pix: ' + t.to.pix + ')' : ''}`));
+  } else lines.push('Ninguém deve nada 🎉');
+  if (c.pending.length) lines.push('', `_Ainda faltam ${c.pending.length} itens a comprar (${brl(c.pendingVal)})._`);
+  return lines.join('\n');
+}
+
+/* ================= Render ================= */
+const TABS = [['info', 'Info', 'ℹ️'], ['check', 'Checklist', '✅'], ['compras', 'Compras', '🛒'], ['acerto', 'Acerto', '💰'], ['pesca', 'Pesca', '🎣'], ['ajustes', 'Ajustes', '⚙️']];
+const VIEWS = {info: rInfo, check: rCheck, compras: rCompras, acerto: rAcerto, pesca: rPesca, ajustes: rAjustes};
+let pendingRender = false;
+function isTyping() {
+  const a = document.activeElement;
+  return a && $('#app').contains(a) && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox'));
+}
+function scheduleRender() { if (isTyping()) { pendingRender = true; return; } render(); }
+document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !isTyping()) { pendingRender = false; render(); } }, 0));
+
+function render() {
+  pendingRender = false;
+  if (!VIEWS[UI.tab]) UI.tab = 'info';
+  $('#tabs').innerHTML = TABS.map(([id, label, ic]) =>
+    `<button data-tab="${id}" class="${UI.tab === id ? 'on' : ''}" ${UI.tab === id ? 'aria-current="page"' : ''}><span class="ic" aria-hidden="true">${ic}</span>${label}</button>`).join('');
+  $('#syncPill').textContent = Store.mode === 'shared' ? (readOnly ? '👁️ Só leitura' : '☁️ Grupo') : '📱 Neste aparelho';
+  if (!S || (Store.mode === 'shared' && !ready)) {
+    $('#app').innerHTML = `<div class="card empty">${slow ? 'Os dados do grupo estão demorando para chegar. Confira a conexão; a página continua tentando.' : 'Carregando os dados do grupo...'}</div>`;
+    return;
+  }
+  const c = S.config;
+  $('#hTitle').textContent = '🎣 ' + (c.title || 'Pescaria');
+  $('#hSub').textContent = [c.city, dateRange(), S.people.length ? S.people.length + ' pessoas' : '', c.lodging].filter(Boolean).join(' · ');
+  document.title = c.title || 'Pescaria Barroca';
+  $('#app').innerHTML = VIEWS[UI.tab]();
+  syncSpecies();
+  countdown();
+}
+function commit() { scheduleRender(); }
+
+function countdown() {
+  const el = $('#countdown');
+  if (!S) { el.hidden = true; return; }
+  const a = pd(S.config.dateStart);
+  if (!a) { el.hidden = true; return; }
+  const m = /^(\d{1,2}):(\d{2})/.exec(S.config.arrival || '');
+  if (m) a.setHours(+m[1], +m[2]);
+  const e = pd(S.config.dateEnd) || pd(S.config.dateStart);
+  e.setHours(23, 59);
+  const now = new Date(); let t;
+  if (now < a) {
+    const ms = a - now, d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
+    t = d > 0 ? `⏳ faltam ${d} dia${d > 1 ? 's' : ''} e ${h}h` : `⏳ faltam ${h}h${String(Math.floor(ms % 36e5 / 6e4)).padStart(2, '0')}`;
+  } else if (now <= e) t = '🎣 É hoje! Boa pescaria';
+  else t = '🐟 Até a próxima!';
+  el.textContent = t; el.hidden = false;
+}
+
+function syncSpecies() {
+  const sp = $('#spSel'); if (!sp) return;
+  const native = SPECIES_NATIVE.includes(sp.value);
+  const dest = $('#destSel');
+  dest.querySelector('option[value=guardado]').disabled = native;
+  if (native) dest.value = 'solto';
+  $('#spWarn').hidden = !native;
+}
+
+/* ================= Eventos ================= */
+const COLMAP = {it: 'items', p: 'people', sch: 'schedule', ck: 'checklist'};
+const NUMF = new Set(['qty', 'est', 'real', 'extra', 'day']);
+const REQUIRED = new Set(['name', 'text']);
+
+function applyField(el) {
+  const f = el.dataset.f, id = el.dataset.id;
+  if (!f || !S) return;
+  if (readOnly) { toast('Você só pode visualizar estes dados'); return render(); }
+  if (f === 'done' || f === 'buy') {
+    const col = f === 'done' ? 'checklist' : 'items', key = f === 'done' ? 'd' : 'bought';
+    const o = S[col].find(x => x.id === id); if (!o) return;
+    o[key] = el.checked; Store.patch(col, id, {[key]: el.checked}); return commit();
+  }
+  const [pre, key] = f.split('.');
+  let val;
+  if (el.type === 'checkbox') val = el.checked;
+  else if (NUMF.has(key)) val = num(el.value);
+  else val = el.value;
+  if (pre === 'cfg') {
+    if (S.config[key] === val) return;
+    S.config[key] = val; Store.patch('config', null, {[key]: val});
+    return el.dataset.live !== undefined ? null : commit();
+  }
+  const col = COLMAP[pre]; if (!col) return;
+  const o = S[col].find(x => x.id === id); if (!o) return;
+  if (REQUIRED.has(key)) { val = String(val).trim(); if (!val) { el.value = o[key]; return; } }
+  if (o[key] === val) return;
+  o[key] = val; Store.patch(col, id, {[key]: val});
+  commit();
+}
+
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  if (isTyping()) document.activeElement.blur();
+  UI.tab = b.dataset.tab; saveUI(); render(); window.scrollTo(0, 0);
+});
+
+document.addEventListener('toggle', e => {
+  const k = e.target.dataset && e.target.dataset.key; if (!k) return;
+  if (k.startsWith('sec:')) { if (e.target.open) delete UI.closed[k]; else UI.closed[k] = 1; saveUI(); }
+  if (k.startsWith('it:')) { const id = k.slice(3); e.target.open ? openItems.add(id) : openItems.delete(id); }
+}, true);
+
+const liveTimers = new Map();
+$('#app').addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.live === undefined) return;
+  clearTimeout(liveTimers.get(el.dataset.f));
+  liveTimers.set(el.dataset.f, setTimeout(() => applyField(el), 900));
+});
+
+$('#app').addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'spSel') return syncSpecies();
+  if (el.dataset.live !== undefined) clearTimeout(liveTimers.get(el.dataset.f));
+  applyField(el);
+});
+
+$('#app').addEventListener('submit', e => {
+  e.preventDefault();
+  if (readOnly) return toast('Você só pode visualizar estes dados');
+  const fm = e.target, d = new FormData(fm);
+  if (fm.dataset.form === 'addck') {
+    const t = String(d.get('t') || '').trim(); if (!t) return;
+    const o = {id: 'c' + uid(), sec: fm.dataset.sec, grp: d.get('grp') || 'Extras', text: t, d: false, w: '', order: nextOrder(S.checklist)};
+    S.checklist.push(o); Store.create('checklist', o); render();
+    $('#add-' + fm.dataset.sec)?.focus();
+  }
+  if (fm.dataset.form === 'additem') {
+    const name = String(d.get('name') || '').trim(); if (!name) return;
+    const o = {id: 'i' + uid(), cat: d.get('cat'), name, unit: String(d.get('unit') || '').trim() || 'Un',
+      qty: num(d.get('qty')) ?? 1, est: num(d.get('est')) ?? 0, real: null, resp: d.get('resp') || '', bought: false, alcohol: false, order: nextOrder(S.items)};
+    S.items.push(o); Store.create('items', o); render(); toast('Item adicionado');
+  }
+  if (fm.dataset.form === 'addcatch') {
+    const who = d.get('who'); if (!who) return toast('Escolha quem pescou');
+    const sp = d.get('sp'), native = SPECIES_NATIVE.includes(sp);
+    const o = {id: 'f' + uid(), who, sp, kg: num(d.get('kg')), kept: !native && d.get('dest') === 'guardado', native, ts: Date.now()};
+    S.catches.push(o); Store.create('catches', o);
+    UI.lastWho = who; saveUI(); render();
+    toast(native ? 'Registrado. Devolve ele para a água! 🐟' : 'Peixe registrado 🎣');
+  }
+});
+
+// Configurações = a estrutura da viagem, sem o que cada um marcou.
+function configOnly() {
+  const {notes, ...config} = S.config;
+  return {
+    kind: 'config', v: 2, exportedAt: new Date().toISOString(), config,
+    people: S.people.map(({extra, ...p}) => p),
+    items: S.items.map(({bought, real, ...i}) => i),
+    checklist: S.checklist.map(({d, ...c}) => c),
+    schedule: S.schedule,
+  };
+}
+// Importar configurações mantém as marcações locais dos itens que continuam existindo.
+function mergeConfig(cur, inc) {
+  const keep = (list, id, fields) => { const o = list.find(x => x.id === id); return o ? Object.fromEntries(fields.map(f => [f, o[f]])) : {}; };
+  const out = {config: Object.assign({}, CONFIG_BLANK, inc.config, {notes: cur.config.notes || ''})};
+  out.people = (inc.people || []).map(p => Object.assign({extra: null}, p, keep(cur.people, p.id, ['extra'])));
+  out.items = (inc.items || []).map(i => Object.assign({bought: false, real: null}, i, keep(cur.items, i.id, ['bought', 'real'])));
+  out.checklist = (inc.checklist || []).map(c => Object.assign({d: false}, c, keep(cur.checklist, c.id, ['d'])));
+  out.schedule = inc.schedule || [];
+  out.catches = cur.catches.filter(c => out.people.some(p => p.id === c.who));
+  return normalize(out);
+}
+async function exportBackup(onlyConfig) {
+  const day = new Date().toISOString().slice(0, 10);
+  let data;
+  if (onlyConfig) data = configOnly();
+  else { data = {kind: 'backup', v: 2, exportedAt: new Date().toISOString(), config: S.config}; COLS.forEach(c => data[c] = S[c]); }
+  const json = JSON.stringify(data, null, 2);
+  const filename = onlyConfig ? `pescaria-configuracoes-${day}.json` : `pescaria-backup-${day}.json`;
+  if (window.claude) {
+    const dl = await window.claude.use('downloads').catch(() => null);
+    if (!dl) return toast('Este aparelho não permite baixar arquivos aqui');
+    try { await dl.save({filename, data: json}); toast('Backup salvo'); }
+    catch (err) { if (err && err.code !== 'declined') toast('Não consegui salvar o arquivo'); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([json], {type: 'application/json'}));
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(onlyConfig ? 'Configurações baixadas' : 'Backup baixado');
+}
+
+$('#app').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  const writes = ['delck', 'delitem', 'delperson', 'addperson', 'delcatch', 'addsched', 'delsched', 'import', 'reset', 'seed', 'toggleEdit'];
+  if (readOnly && writes.includes(act)) return toast('Você só pode visualizar estes dados');
+  switch (act) {
+    case 'goto': UI.tab = b.dataset.tab; saveUI(); render(); window.scrollTo(0, 0); return;
+    case 'togglePending': UI.onlyPending = !UI.onlyPending; saveUI(); return render();
+    case 'toggleEdit': UI.editCheck = !UI.editCheck; saveUI(); return render();
+    case 'fCompras': UI.fCompras = b.dataset.v; saveUI(); return render();
+    case 'copyPhone': return shareText(S.config.phone);
+    case 'delck': {
+      const o = S.checklist.find(x => x.id === id); if (!o) return;
+      if (!await ask(`Excluir "${o.text}" do checklist?`, 'Excluir')) return;
+      S.checklist = S.checklist.filter(x => x.id !== id); Store.remove('checklist', id); return render();
+    }
+    case 'delitem': {
+      const it = S.items.find(i => i.id === id); if (!it) return;
+      if (!await ask(`Excluir "${it.name}" das compras?`, 'Excluir')) return;
+      S.items = S.items.filter(i => i.id !== id); openItems.delete(id); Store.remove('items', id); return render();
+    }
+    case 'delperson': {
+      const p = person(id); if (!p) return;
+      if (!await ask(`Remover ${p.name} do grupo? Os itens sob responsabilidade dessa pessoa ficam sem responsável.`, 'Remover')) return;
+      S.people = S.people.filter(x => x.id !== id); Store.remove('people', id);
+      S.items.forEach(i => { if (i.resp === id) { i.resp = ''; Store.patch('items', i.id, {resp: ''}); } });
+      S.checklist.forEach(c => { if (c.w === id) { c.w = ''; Store.patch('checklist', c.id, {w: ''}); } });
+      return render();
+    }
+    case 'addperson': {
+      const o = {id: 'p' + uid(), name: 'Participante ' + (S.people.length + 1), alcohol: true, extra: null, pix: '', lic: '', order: nextOrder(S.people)};
+      S.people.push(o); Store.create('people', o); render();
+      document.querySelector(`input[data-id="${o.id}"].name`)?.select();
+      return;
+    }
+    case 'addsched': {
+      const o = {id: 's' + uid(), day: 1, time: '', text: 'Nova atividade', order: nextOrder(S.schedule)};
+      S.schedule.push(o); Store.create('schedule', o); render();
+      document.querySelector(`input[data-id="${o.id}"].txt`)?.select();
+      return;
+    }
+    case 'delsched': S.schedule = S.schedule.filter(x => x.id !== id); Store.remove('schedule', id); return render();
+    case 'delcatch':
+      if (!await ask('Remover este registro de peixe?', 'Remover')) return;
+      S.catches = S.catches.filter(c => c.id !== id); Store.remove('catches', id); return render();
+    case 'shareTips': return shareText(txtTips());
+    case 'shareCheck': return shareText(txtCheck());
+    case 'shareCompras': return shareText(txtCompras());
+    case 'shareAcerto': return shareText(txtAcerto());
+    case 'export': return exportBackup(false);
+    case 'exportConfig': return exportBackup(true);
+    case 'import': return $('#importFile').click();
+    case 'reset':
+      if (!await ask('Apagar tudo deste aparelho e voltar ao modelo inicial da pescaria?', 'Apagar')) return;
+      S = defaultData(); saveLocal(); openItems.clear(); render(); return toast('Modelo inicial restaurado');
+    case 'seed':
+      if (!await ask('Carregar o modelo da pescaria no banco do grupo?', 'Carregar')) return;
+      b.disabled = true;
+      try { await writeAll(defaultData()); toast('Modelo carregado'); } catch (err) { writeErr(err); b.disabled = false; }
+      return;
+  }
+});
+
+$('#importFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  let d;
+  try { d = JSON.parse(await file.text()); if (!d || !d.config || !Array.isArray(d.people) || !Array.isArray(d.items)) throw 0; }
+  catch (err) { return toast('Esse arquivo não é da pescaria'); }
+  const isConfig = d.kind === 'config';
+  const where = Store.mode === 'shared' ? 'do grupo' : 'deste aparelho';
+  const msg = isConfig
+    ? `Aplicar estas configurações (viagem, pessoas, roteiro, dicas, checklist e compras)? O que já foi marcado ${where} continua marcado nos itens que existirem no arquivo.`
+    : `Substituir todos os dados ${where} por este backup completo?`;
+  if (!await ask(msg, isConfig ? 'Aplicar' : 'Substituir')) return;
+  const data = isConfig ? mergeConfig(S, d) : normalize(d);
+  if (Store.mode === 'shared') {
+    try { await writeAll(data); toast(isConfig ? 'Configurações aplicadas' : 'Backup importado'); } catch (err) { writeErr(err); }
+  } else { S = data; saveLocal(); render(); toast(isConfig ? 'Configurações aplicadas' : 'Backup importado'); }
+});
+
+/* ================= Início ================= */
+function startLocal(note) {
+  Store.mode = 'local';
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(LKEY)); } catch (e) {}
+  S = d && d.config ? normalize(d) : defaultData();
+  if (note) showBanner(note);
+  render();
+}
+async function boot() {
+  // Publicado no Claude: usa o banco compartilhado. Arquivo local: usa o aparelho.
+  const claude = window.claude;
+  if (!claude || typeof claude.use !== 'function') return startLocal();
+  render();
+  const db = await claude.use('db').catch(() => null);
+  if (!db) return startLocal('Sem acesso ao banco do grupo agora: o que você marcar fica só neste aparelho.');
+  Store.mode = 'shared'; Store.db = db;
+  S = normalize(null);
+  subscribe();
+  const user = await claude.use('user').catch(() => null);
+  if (user && typeof user.can === 'function') {
+    const can = await user.can('data.write').catch(() => null);
+    if (can === false) { readOnly = true; scheduleRender(); }
+  }
+}
+boot();
+setInterval(countdown, 60000);
+</script>
+</body>
+</html>
