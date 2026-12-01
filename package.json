@@ -1,0 +1,10 @@
+{
+  "name": "pescaria-barroca",
+  "private": true,
+  "description": "Site da pescaria no Camping Barroca (GitHub Pages, sem build).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "start": "python -m http.server 8080"
+  }
+}

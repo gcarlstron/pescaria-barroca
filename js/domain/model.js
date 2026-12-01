@@ -1,0 +1,31 @@
+// Formato dos dados da viagem. É o mesmo no aparelho (localStorage), nos arquivos de backup e no Firestore.
+
+/** Coleções de registros. A configuração da viagem fica à parte, num documento único. */
+export const COLLECTIONS = ['people', 'items', 'checklist', 'catches', 'schedule'];
+
+export const CONFIG_BLANK = {
+  title: '', city: '', place: '', lodging: '', dateStart: '', dateEnd: '', arrival: '', checkin: '', checkout: '',
+  included: '', phone: '', structure: '', mapsQuery: '', weather: '', weatherNote: '', tips: '', notes: '',
+};
+
+/**
+ * @typedef {Object} TripData
+ * @property {Object} config
+ * @property {Object[]} people     {id, name, alcohol, extra, pix, lic, order}
+ * @property {Object[]} items      {id, cat, name, unit, qty, est, real, resp, bought, alcohol, order}
+ * @property {Object[]} checklist  {id, sec, grp, text, scope, d, w, dp, order}
+ * @property {Object[]} catches    {id, who, sp, kg, kept, native, ts}
+ * @property {Object[]} schedule   {id, day, time, text, order}
+ */
+
+/** Garante o formato completo, descartando registros sem id. */
+export function normalize(d) {
+  const out = {config: Object.assign({}, CONFIG_BLANK, d && d.config)};
+  COLLECTIONS.forEach(c => { out[c] = Array.isArray(d && d[c]) ? d[c].filter(x => x && x.id) : []; });
+  return out;
+}
+
+export const emptyData = () => normalize(null);
+
+export const isEmpty = (data, configExists = true) =>
+  !configExists && !data.people.length && !data.items.length && !data.checklist.length;
