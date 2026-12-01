@@ -641,8 +641,7 @@ function rLicense() {
     <div style="margin-top:8px">${summary}</div>
     <div class="grp"><h3>Quem precisa</h3>
       <ul class="clean small">
-        <li><b>Só vara de mão ou linha de mão</b> (vara simples ou telescópica, sem molinete): <b>não precisa</b> de licença.</li>
-        <li><b>Vara com molinete ou carretilha:</b> <b>precisa</b> da Licença de Pescador Amador.</li>
+        <li>Quem vai pescar com <b>vara com molinete ou carretilha</b> precisa da Licença de Pescador Amador.</li>
         <li><b>Aposentados, mulheres com 60 anos ou mais e homens com 65 anos ou mais</b> não pagam a taxa, mas precisam pedir a licença do mesmo jeito.</li>
       </ul>
     </div>
@@ -663,6 +662,7 @@ function rLicense() {
           ${LIC.map(([v, l]) => `<option value="${v}" ${(p.lic || '') === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select></div>`).join('') || '<p class="muted small">Cadastre as pessoas em Ajustes.</p>'}
     </div>
+    <p class="muted small" style="margin-top:12px"><b>Obs.:</b> quem vai usar só vara de mão ou linha de mão (vara simples ou telescópica, sem molinete nem carretilha) não precisa de licença.</p>
   </details>`;
 }
 
