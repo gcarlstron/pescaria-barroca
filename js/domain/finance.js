@@ -9,9 +9,11 @@ export const subtotal = it => (+it.qty || 0) * unitPrice(it);
 
 /**
  * Rateio da viagem: bebida alcoólica só entre quem bebe; o resto igual entre todos.
- * "Pago" de cada pessoa = itens comprados em que ela é a responsável + outros pagamentos.
+ * "Pago" de cada pessoa = itens comprados em que ela é a responsável + outros pagamentos
+ *                         + Pix que ela mandou − Pix que ela recebeu.
  */
 export function settlement(data) {
+  const payments = data.payments || [];
   const N = data.people.length || 1;
   const total = sum(data.items, subtotal);
   const alcohol = sum(data.items.filter(i => i.alcohol), subtotal);
@@ -21,8 +23,10 @@ export function settlement(data) {
   const rows = sortedPeople(data).map(p => {
     const due = fixed + (drinkers && p.alcohol ? alcoholShare : 0);
     const paidItems = sum(data.items.filter(i => i.resp === p.id && i.bought), subtotal);
-    const paid = paidItems + (+p.extra || 0);
-    return {person: p, due, paidItems, paid, balance: paid - due};
+    const sent = sum(payments.filter(x => x.from === p.id), x => +x.value);
+    const received = sum(payments.filter(x => x.to === p.id), x => +x.value);
+    const paid = paidItems + (+p.extra || 0) + sent - received;
+    return {person: p, due, paidItems, sent, received, paid, balance: paid - due};
   });
   const pending = data.items.filter(i => !i.bought);
   return {
@@ -47,6 +51,16 @@ export function transfers(rows) {
   }
   return out;
 }
+
+/** Valida e cria o registro de um Pix já feito. Lança erro com a mensagem para mostrar. */
+export function newPayment({from, to, value, note = ''}) {
+  if (!from || !to) throw new Error('Escolha quem mandou e quem recebeu');
+  if (from === to) throw new Error('Quem mandou e quem recebeu precisam ser pessoas diferentes');
+  if (!(value > 0)) throw new Error('Informe o valor do Pix');
+  return {id: 'pg' + uid(), from, to, value: round2(value), note: String(note).trim(), ts: Date.now()};
+}
+
+export const paymentsNewestFirst = data => (data.payments || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
 export const newItem = (data, {cat, name, unit, qty, est, resp}) => ({
   id: 'i' + uid(), cat, name, unit: unit || 'Un', qty: qty ?? 1, est: est ?? 0,

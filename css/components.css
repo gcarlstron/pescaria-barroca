@@ -59,3 +59,7 @@
 .tr .arrow{color:var(--muted)}
 .tr .val{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
 .tr .pix{flex-basis:100%;font-size:12px;color:var(--muted)}
+.payrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.payrow:last-child{border-bottom:0}
+.payrow .val{text-align:right;font-variant-numeric:tabular-nums}
+.payrow .x{justify-self:end;font-size:20px;padding:0 4px}

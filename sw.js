@@ -2,7 +2,7 @@
 // - Arquivos do site: busca na rede primeiro (sempre a versão nova) e usa a cópia guardada se estiver sem sinal.
 // - SDK do Firebase (endereço com versão fixa, nunca muda): usa a cópia guardada direto.
 // - Os dados do Firestore não passam por aqui: o próprio Firebase guarda e sincroniza.
-const CACHE = 'pescaria-v1';
+const CACHE = 'pescaria-v2';
 const SHELL = [
   './', './index.html', './css/tokens.css', './css/base.css', './css/components.css',
   './js/main.js', './js/config/firebase.js', './js/core/format.js', './js/core/storage.js',
@@ -30,7 +30,8 @@ self.addEventListener('activate', event => {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await fetch(request);
+    // no-cache: sempre confere com o servidor (resposta curta se nada mudou), para JS e CSS nunca ficarem misturados.
+    const response = await fetch(request, {cache: 'no-cache'});
     if (response.ok) cache.put(request, response.clone());
     return response;
   } catch (err) {

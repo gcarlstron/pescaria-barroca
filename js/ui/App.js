@@ -8,6 +8,7 @@ const LIVE_DELAY_MS = 900;
 
 const ERROR_MESSAGES = {
   'read-only': 'Você só pode visualizar estes dados',
+  'blocked': 'Esta parte ainda não está liberada no banco do grupo. Atualize as regras do Firestore.',
   'permission-denied': 'O banco recusou a gravação. Confira as regras do Firestore.',
   'resource-exhausted': 'O limite gratuito do banco acabou por hoje. Amanhã volta a funcionar.',
 };

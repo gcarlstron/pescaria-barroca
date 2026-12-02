@@ -4,7 +4,7 @@ import {scopeOf} from './checklist.js';
 
 const FORMAT_VERSION = 2;
 
-/** Configurações = a estrutura da viagem, sem o que cada um marcou (nem anotações e peixes). */
+/** Configurações = a estrutura da viagem, sem o que cada um marcou (nem anotações, peixes e Pix já feitos). */
 export function configFile(data, now = new Date()) {
   const {notes, ...config} = data.config;
   return {
@@ -46,7 +46,9 @@ export function mergeConfig(current, incoming) {
   out.items = (incoming.items || []).map(i => Object.assign({bought: false, real: null}, i, keep(current.items, i.id, ['bought', 'real'])));
   out.checklist = (incoming.checklist || []).map(c => Object.assign({d: false, dp: {}}, c, keep(current.checklist, c.id, ['d', 'dp'])));
   out.schedule = incoming.schedule || [];
-  out.catches = current.catches.filter(c => out.people.some(p => p.id === c.who));
+  const exists = id => out.people.some(p => p.id === id);
+  out.catches = current.catches.filter(c => exists(c.who));
+  out.payments = (current.payments || []).filter(x => exists(x.from) && exists(x.to));
   return normalize(out);
 }
 

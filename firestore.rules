@@ -7,7 +7,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /grupos/{grupo}/{colecao}/{doc} {
       allow read, write: if grupo.size() >= 16
-        && colecao in ['trip', 'people', 'items', 'checklist', 'catches', 'schedule'];
+        && colecao in ['trip', 'people', 'items', 'checklist', 'catches', 'schedule', 'payments'];
     }
   }
 }

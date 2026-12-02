@@ -2,7 +2,7 @@
 import {brl, byOrder, formatNumber, labeledLines} from '../core/format.js';
 import {LICENSE_URL, SECTIONS} from './catalog.js';
 import {GROUP, PERSONAL, groupsOf, isPending, personalProgress, scopeOf} from './checklist.js';
-import {settlement, subtotal, transfers} from './finance.js';
+import {paymentsNewestFirst, settlement, subtotal, transfers} from './finance.js';
 import {missingLicenses} from './license.js';
 import {personName, sortedPeople, whoName} from './people.js';
 import {dateRange, dayLabel, hourText} from './trip.js';
@@ -72,6 +72,11 @@ export function settlementText(data) {
     lines.push('*Transferências:*');
     list.forEach(t => lines.push(`• ${t.from.name} → ${t.to.name}: *${brl(t.value)}*${t.to.pix ? ' (Pix: ' + t.to.pix + ')' : ''}`));
   } else lines.push('Ninguém deve nada 🎉');
+  const done = paymentsNewestFirst(data);
+  if (done.length) {
+    lines.push('', '*Pix já feitos:*');
+    done.forEach(p => lines.push(`✅ ${personName(data, p.from) || '?'} → ${personName(data, p.to) || '?'}: ${brl(p.value)}${p.note ? ' (' + p.note + ')' : ''}`));
+  }
   if (s.pending.length) lines.push('', `_Ainda faltam ${s.pending.length} itens a comprar (${brl(s.pendingValue)})._`);
   return lines.join('\n');
 }

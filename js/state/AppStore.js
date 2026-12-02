@@ -1,8 +1,10 @@
 // Estado central do app: os dados da viagem, o status do armazenamento e o repositório em uso.
 // A tela lê daqui e pede alterações por aqui; quem decide onde gravar é o repositório.
+import {OPTIONAL_COLLECTIONS} from '../domain/model.js';
 
 const INITIAL_STATUS = {
   mode: 'local', ready: false, slow: false, sync: '', configExists: true, saveOk: true, readOnly: false, notice: '',
+  blocked: [], // coleções que o banco ainda não libera (ex.: regras antigas sem "payments")
 };
 
 export class AppStore {
@@ -36,20 +38,27 @@ export class AppStore {
   get isShared() { return this.status.mode === 'shared'; }
   get canWrite() { return !this.status.readOnly; }
   get isLoading() { return !this.data || !this.status.ready; }
+  isBlocked(col) { return this.status.blocked.includes(col); }
 
-  create(col, record) { return this.#write(r => r.create(col, record)); }
-  patch(col, id, fields) { return this.#write(r => r.patch(col, id, fields)); }
-  remove(col, id) { return this.#write(r => r.remove(col, id)); }
-  replaceAll(data) { return this.#write(r => r.replaceAll(data)); }
+  create(col, record) { return this.#write(col, r => r.create(col, record)); }
+  patch(col, id, fields) { return this.#write(col, r => r.patch(col, id, fields)); }
+  remove(col, id) { return this.#write(col, r => r.remove(col, id)); }
+  replaceAll(data) { return this.#write(null, r => r.replaceAll(data)); }
 
   /** @returns {Promise<boolean>} se a gravação foi aceita */
-  async #write(operation) {
+  async #write(col, operation) {
     if (!this.canWrite) { this.#emit('error', {code: 'read-only'}); return false; }
+    if (col && this.isBlocked(col)) { this.#emit('error', {code: 'blocked'}); return false; }
     try {
       await operation(this.#repository);
       return true;
     } catch (err) {
-      if (err?.code === 'permission-denied') { this.status.readOnly = true; this.#emit('change'); }
+      if (err?.code === 'permission-denied') {
+        // Coleção nova recusada só bloqueia ela; recusa em coleção normal deixa tudo só para leitura.
+        if (OPTIONAL_COLLECTIONS.includes(col)) this.status.blocked = [...this.status.blocked, col];
+        else this.status.readOnly = true;
+        this.#emit('change');
+      }
       this.#emit('error', err);
       return false;
     }

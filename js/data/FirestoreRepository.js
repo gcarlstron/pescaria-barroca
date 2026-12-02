@@ -5,7 +5,7 @@
 //   grupos/<código>/<coleção>/<id>   pessoas, compras, checklist, peixes e roteiro
 import {FIREBASE_CONFIG, FIREBASE_SDK_URL} from '../config/firebase.js';
 import {applyPatch, clone} from '../core/format.js';
-import {COLLECTIONS, CONFIG_BLANK, emptyData, normalize} from '../domain/model.js';
+import {COLLECTIONS, CONFIG_BLANK, OPTIONAL_COLLECTIONS, emptyData, normalize} from '../domain/model.js';
 import {Repository} from './Repository.js';
 
 const SLOW_MS = 10000;
@@ -34,7 +34,7 @@ export function loadFirestore() {
 }
 
 export class FirestoreRepository extends Repository {
-  #db; #fs; #prefix; #data = emptyData(); #unsubs = []; #queues = new Map();
+  #db; #fs; #prefix; #data = emptyData(); #unsubs = []; #queues = new Map(); #blocked = [];
 
   /** @param {{db: object, fs: object}} sdk */
   constructor(code, sdk) {
@@ -54,6 +54,7 @@ export class FirestoreRepository extends Repository {
   start(onData, onStatus) {
     const {onSnapshot, collection} = this.#fs;
     const pending = new Set(['config', ...COLLECTIONS]);
+    const blocked = this.#blocked;
     let ready = false;
     const timer = setTimeout(() => { if (!ready) onStatus({slow: true}); }, SLOW_MS);
     const received = key => {
@@ -78,7 +79,13 @@ export class FirestoreRepository extends Repository {
     COLLECTIONS.forEach(col => this.#unsubs.push(onSnapshot(collection(this.#db, this.#prefix + col), snap => {
       this.#data[col] = snap.docs.map(d => ({...d.data(), id: d.id}));
       received(col);
-    }, failed)));
+    }, err => {
+      // Coleção nova que as regras ainda não liberam: fica vazia e o resto segue funcionando.
+      if (!OPTIONAL_COLLECTIONS.includes(col) || err?.code !== 'permission-denied') return failed(err);
+      blocked.push(col);
+      onStatus({blocked: [...blocked]});
+      received(col);
+    })));
   }
 
   stop() {
@@ -115,7 +122,7 @@ export class FirestoreRepository extends Repository {
     const next = normalize(clone(data));
     const batch = this.#fs.writeBatch(this.#db);
     batch.set(this.#ref('config'), next.config);
-    COLLECTIONS.forEach(col => {
+    COLLECTIONS.filter(col => !this.#blocked.includes(col)).forEach(col => {
       const keep = new Set(next[col].map(x => x.id));
       this.#data[col].forEach(old => { if (!keep.has(old.id)) batch.delete(this.#ref(col, old.id)); });
       next[col].forEach(x => batch.set(this.#ref(col, x.id), x));
