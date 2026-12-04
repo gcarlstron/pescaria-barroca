@@ -2,6 +2,7 @@
 import {newPerson, sortedPeople} from '../../domain/people.js';
 import {dayLabel, newActivity, numDays, sortedSchedule} from '../../domain/trip.js';
 import {dataCard} from '../components/dataCard.js';
+import {installCard} from '../components/installCard.js';
 import {syncCard} from '../components/syncCard.js';
 import {checked, esc, selected} from '../html.js';
 import {withComponents} from '../View.js';
@@ -47,7 +48,7 @@ function peopleCard(ctx) {
       <input type="text" class="name" id="pname-${id}" data-f="p.name" data-id="${id}" value="${esc(p.name)}" aria-label="Nome">
       <label class="sw"><input type="checkbox" data-f="p.alcohol" data-id="${id}" ${checked(p.alcohol)}> bebe</label>
       ${ctx.canWrite ? `<button class="x" data-act="deletePerson" data-id="${id}" aria-label="Remover ${esc(p.name)}">×</button>` : '<span></span>'}
-      <input type="text" class="pix" data-f="p.pix" data-id="${id}" value="${esc(p.pix)}" placeholder="Chave Pix (opcional)" aria-label="Chave Pix de ${esc(p.name)}">
+      <input type="text" class="pix" data-f="p.pix" data-id="${id}" value="${esc(p.pix)}" placeholder="Chave Pix (celular com +55, CPF, e-mail ou aleatória)" aria-label="Chave Pix de ${esc(p.name)}">
     </div>`;
   }).join('');
   return `<div class="card">
@@ -101,7 +102,7 @@ export const settingsView = withComponents({
 
   render(ctx) {
     const readOnly = ctx.canWrite ? '' : '<div class="card note small">O banco recusou a gravação, então os dados estão só para leitura. Confira as regras do Firestore.</div>';
-    return syncCard.render(ctx) + readOnly + tripCard(ctx) + peopleCard(ctx) + scheduleCard(ctx) + tipsCard(ctx) + LISTS_HINT + dataCard.render(ctx);
+    return syncCard.render(ctx) + installCard.render(ctx) + readOnly + tripCard(ctx) + peopleCard(ctx) + scheduleCard(ctx) + tipsCard(ctx) + LISTS_HINT + dataCard.render(ctx);
   },
 
   actions: {
@@ -124,4 +125,4 @@ export const settingsView = withComponents({
     },
     deleteActivity: (ctx, el) => ctx.store.remove('schedule', el.dataset.id),
   },
-}, syncCard, dataCard);
+}, syncCard, installCard, dataCard);

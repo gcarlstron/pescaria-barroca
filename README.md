@@ -1,10 +1,18 @@
 # Pescaria Barroca
 
-Site para organizar a pescaria no Camping Barroca (Juquitiba/SP): informações da viagem, licença de pesca, checklist do grupo e pessoal, compras, acerto de contas e placar de peixes.
+Site para organizar a pescaria no Camping Barroca (Juquitiba/SP): informações da viagem, previsão do tempo, licença de pesca, checklist do grupo e pessoal, compras, caronas, acerto de contas com Pix e placar de peixes com fotos.
 
-Publicado pelo GitHub Pages: https://gcarlstron.github.io/pescaria-barroca/
+Publicado pelo GitHub Pages: https://gcarlstron.github.io/pescaria-barroca/ (instalável como app: Ajustes → Instalar como app).
 
-Sem framework e sem etapa de build: HTML, CSS e módulos JavaScript nativos (ES modules).
+Sem framework e sem etapa de build: HTML, CSS e módulos JavaScript nativos (ES modules). Sem bibliotecas externas além do SDK do Firebase.
+
+## Funções
+
+- **Previsão do tempo** (Open-Meteo, gratuito): por dia da viagem, com alertas para a pescaria e melhores horários pelo nascer e pôr do sol.
+- **Acerto:** rateio igual, bebida alcoólica só entre quem bebe, gasolina e pedágio só entre quem foi em cada carro; lista de Pix já feitos; QR Code e Pix "copia e cola" com o valor de cada transferência (gerados no próprio aparelho, funcionam sem internet).
+- **Caronas:** carros, motorista, passageiros, saída e custos.
+- **Pesca:** registro com foto (reduzida no aparelho antes de salvar), placar, diário e álbum.
+- **Sincronização:** o selo no topo mostra quantas alterações ainda não foram enviadas quando está sem sinal.
 
 ## Onde ficam os dados
 

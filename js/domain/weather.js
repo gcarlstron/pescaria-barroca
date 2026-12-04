@@ -55,7 +55,34 @@ export function parseForecast(json) {
     rainProb: at('precipitation_probability_max', i),
     rainMm: at('precipitation_sum', i),
     windMax: at('wind_speed_10m_max', i),
+    sunrise: at('sunrise', i),
+    sunset: at('sunset', i),
   }));
+}
+
+/** "2026-12-12T05:16" → minutos desde a meia-noite. */
+const minutesOf = isoTime => {
+  const m = /T(\d{2}):(\d{2})/.exec(isoTime || '');
+  return m ? +m[1] * 60 + +m[2] : null;
+};
+const clock = minutes => {
+  const h = Math.floor(minutes / 60), m = minutes % 60;
+  return `${h}h${m ? String(m).padStart(2, '0') : ''}`;
+};
+
+/**
+ * Melhores horários de pesca de barranco: a luz baixa do amanhecer e do entardecer.
+ * Manhã: 30 min antes do nascer até 2 h depois. Tarde: 1h30 antes do pôr do sol até 1 h depois.
+ * @returns {{sunrise: string, sunset: string, morning: string, evening: string} | null}
+ */
+export function bestTimes(day) {
+  const rise = minutesOf(day.sunrise), set = minutesOf(day.sunset);
+  if (rise == null || set == null) return null;
+  return {
+    sunrise: clock(rise), sunset: clock(set),
+    morning: `${clock(rise - 30)} às ${clock(rise + 120)}`,
+    evening: `${clock(set - 90)} às ${clock(set + 60)}`,
+  };
 }
 
 /** Alertas práticos para quem vai pescar de barranco naquele dia. */

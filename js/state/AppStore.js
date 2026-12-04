@@ -5,6 +5,7 @@ import {OPTIONAL_COLLECTIONS} from '../domain/model.js';
 const INITIAL_STATUS = {
   mode: 'local', ready: false, slow: false, sync: '', configExists: true, saveOk: true, readOnly: false, notice: '',
   blocked: [], // coleções que o banco ainda não libera (ex.: regras antigas sem "payments")
+  pending: 0,  // alterações deste aparelho que ainda não chegaram ao banco do grupo
 };
 
 export class AppStore {
@@ -53,8 +54,9 @@ export class AppStore {
       await operation(this.#repository);
       return true;
     } catch (err) {
-      if (err?.code === 'permission-denied') {
+      if (err?.code === 'permission-denied' && col) {
         // Coleção nova recusada só bloqueia ela; recusa em coleção normal deixa tudo só para leitura.
+        // (Gravação em lote recusada, sem coleção, só avisa: não dá para saber qual parte foi.)
         if (OPTIONAL_COLLECTIONS.includes(col)) this.status.blocked = [...this.status.blocked, col];
         else this.status.readOnly = true;
         this.#emit('change');

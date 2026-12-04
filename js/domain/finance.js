@@ -1,5 +1,6 @@
 // Compras, rateio e acerto de contas.
 import {nextOrder, round2, sum, uid} from '../core/format.js';
+import {carCosts} from './cars.js';
 import {sortedPeople} from './people.js';
 
 /** Usa o valor real quando foi preenchido; senão, o estimado. */
@@ -8,12 +9,16 @@ export const unitPrice = it => it.real != null ? it.real : (+it.est || 0);
 export const subtotal = it => (+it.qty || 0) * unitPrice(it);
 
 /**
- * Rateio da viagem: bebida alcoólica só entre quem bebe; o resto igual entre todos.
+ * Rateio da viagem: bebida alcoólica só entre quem bebe; o resto igual entre todos;
+ * gasolina e pedágio de cada carro só entre quem foi nele.
  * "Pago" de cada pessoa = itens comprados em que ela é a responsável + outros pagamentos
+ *                         + gasolina e pedágio do carro que ela dirigiu
  *                         + Pix que ela mandou − Pix que ela recebeu.
  */
 export function settlement(data) {
   const payments = data.payments || [];
+  const rides = carCosts(data);
+  const ride = id => rides[id] || {share: 0, paid: 0};
   const N = data.people.length || 1;
   const total = sum(data.items, subtotal);
   const alcohol = sum(data.items.filter(i => i.alcohol), subtotal);
@@ -21,16 +26,18 @@ export function settlement(data) {
   const fixed = drinkers ? (total - alcohol) / N : total / N;
   const alcoholShare = drinkers ? alcohol / drinkers : 0;
   const rows = sortedPeople(data).map(p => {
-    const due = fixed + (drinkers && p.alcohol ? alcoholShare : 0);
+    const rideShare = ride(p.id).share, ridePaid = ride(p.id).paid;
+    const due = fixed + (drinkers && p.alcohol ? alcoholShare : 0) + rideShare;
     const paidItems = sum(data.items.filter(i => i.resp === p.id && i.bought), subtotal);
     const sent = sum(payments.filter(x => x.from === p.id), x => +x.value);
     const received = sum(payments.filter(x => x.to === p.id), x => +x.value);
-    const paid = paidItems + (+p.extra || 0) + sent - received;
-    return {person: p, due, paidItems, sent, received, paid, balance: paid - due};
+    const paid = paidItems + (+p.extra || 0) + ridePaid + sent - received;
+    return {person: p, due, paidItems, rideShare, ridePaid, sent, received, paid, balance: paid - due};
   });
+  const rideTotal = sum(Object.values(rides), r => r.paid);
   const pending = data.items.filter(i => !i.bought);
   return {
-    people: N, total, alcohol, drinkers, fixed, alcoholShare, rows,
+    people: N, total, alcohol, drinkers, fixed, alcoholShare, rows, rideTotal,
     boughtValue: sum(data.items.filter(i => i.bought), subtotal),
     pending, pendingValue: sum(pending, subtotal),
   };

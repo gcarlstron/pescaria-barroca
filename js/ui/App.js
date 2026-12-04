@@ -13,6 +13,16 @@ const ERROR_MESSAGES = {
   'resource-exhausted': 'O limite gratuito do banco acabou por hoje. Amanhã volta a funcionar.',
 };
 
+/** Texto do selo de sincronização no topo, com as alterações que ainda não foram enviadas. */
+export function syncLabel(shared, status) {
+  if (!shared) return '📱 Neste aparelho';
+  if (status.readOnly) return '👁️ Só leitura';
+  const n = status.pending || 0;
+  const changes = `${n} ${n === 1 ? 'alteração' : 'alterações'}`;
+  if (status.sync === 'offline') return n ? `☁️ Sem sinal · ${changes} para enviar` : '☁️ Sem sinal: sincroniza depois';
+  return n ? `☁️ Enviando ${changes}...` : '☁️ Sincronizado';
+}
+
 export class App {
   #store; #prefs; #session; #views; #weather; #root;
   #renderQueued = false;
@@ -83,9 +93,7 @@ export class App {
     const {status} = this.#store;
     $('#tabs').innerHTML = this.#views.map(v => `<button data-tab="${v.id}" class="${v === view ? 'on' : ''}" ${v === view ? 'aria-current="page"' : ''}>
       <span class="ic" aria-hidden="true">${v.icon}</span>${v.label}</button>`).join('');
-    $('#syncPill').textContent = !this.#store.isShared ? '📱 Neste aparelho'
-      : status.readOnly ? '👁️ Só leitura'
-      : status.sync === 'offline' ? '☁️ Sem sinal: sincroniza depois' : '☁️ Sincronizado';
+    $('#syncPill').textContent = syncLabel(this.#store.isShared, status);
     $('#bannerText').textContent = status.notice;
     $('#banner').hidden = !status.notice;
 

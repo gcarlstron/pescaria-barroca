@@ -9,6 +9,7 @@ import {COLLECTIONS, CONFIG_BLANK, OPTIONAL_COLLECTIONS, emptyData, normalize} f
 import {Repository} from './Repository.js';
 
 const SLOW_MS = 10000;
+const FIRST_READ_WAIT_MS = 8000;
 let sdkPromise = null;
 
 /** Carrega o SDK do Firestore sob demanda (só quem entra num grupo baixa o Firebase). */
@@ -35,6 +36,9 @@ export function loadFirestore() {
 
 export class FirestoreRepository extends Repository {
   #db; #fs; #prefix; #data = emptyData(); #unsubs = []; #queues = new Map(); #blocked = [];
+  #firstReadDone;
+  /** Resolve quando todas as coleções responderam pela primeira vez (ou recusaram), para saber o que está bloqueado. */
+  #firstRead = new Promise(resolve => { this.#firstReadDone = resolve; });
 
   /** @param {{db: object, fs: object}} sdk */
   constructor(code, sdk) {
@@ -54,37 +58,54 @@ export class FirestoreRepository extends Repository {
   start(onData, onStatus) {
     const {onSnapshot, collection} = this.#fs;
     const pending = new Set(['config', ...COLLECTIONS]);
+    const unconfirmed = new Set(['config', ...COLLECTIONS]); // ainda sem resposta do servidor (só cópia local)
     const blocked = this.#blocked;
     let ready = false;
     const timer = setTimeout(() => { if (!ready) onStatus({slow: true}); }, SLOW_MS);
-    const received = key => {
+    const confirmed = key => {
+      unconfirmed.delete(key);
+      if (!unconfirmed.size) this.#firstReadDone();
+    };
+    const received = (key, fromServer) => {
       pending.delete(key);
+      if (fromServer) confirmed(key);
       if (!ready && !pending.size) { ready = true; clearTimeout(timer); onStatus({ready: true, slow: false}); }
       onData(clone(this.#data));
     };
     const failed = err => {
       clearTimeout(timer);
       ready = true;
+      this.#firstReadDone();
       onStatus({ready: true, readOnly: err?.code === 'permission-denied',
                 notice: 'Não consegui ler os dados do grupo agora. Recarregue a página mais tarde.'});
+    };
+
+    // Alterações feitas neste aparelho que o servidor ainda não confirmou (ex.: sem sinal na represa).
+    const unsent = {};
+    const countUnsent = (key, n) => {
+      if (unsent[key] === n) return;
+      unsent[key] = n;
+      onStatus({pending: Object.values(unsent).reduce((a, b) => a + b, 0)});
     };
 
     this.#unsubs.push(onSnapshot(this.#ref('config'), {includeMetadataChanges: true}, snap => {
       const exists = snap.exists();
       this.#data.config = {...CONFIG_BLANK, ...(exists ? snap.data() : {})};
       onStatus({sync: snap.metadata.fromCache ? 'offline' : 'ok', configExists: exists});
-      received('config');
+      countUnsent('config', snap.metadata.hasPendingWrites ? 1 : 0);
+      received('config', !snap.metadata.fromCache);
     }, failed));
 
-    COLLECTIONS.forEach(col => this.#unsubs.push(onSnapshot(collection(this.#db, this.#prefix + col), snap => {
+    COLLECTIONS.forEach(col => this.#unsubs.push(onSnapshot(collection(this.#db, this.#prefix + col), {includeMetadataChanges: true}, snap => {
       this.#data[col] = snap.docs.map(d => ({...d.data(), id: d.id}));
-      received(col);
+      countUnsent(col, snap.docs.filter(d => d.metadata.hasPendingWrites).length);
+      received(col, !snap.metadata.fromCache);
     }, err => {
       // Coleção nova que as regras ainda não liberam: fica vazia e o resto segue funcionando.
       if (!OPTIONAL_COLLECTIONS.includes(col) || err?.code !== 'permission-denied') return failed(err);
       blocked.push(col);
       onStatus({blocked: [...blocked]});
-      received(col);
+      received(col, true);
     })));
   }
 
@@ -119,6 +140,8 @@ export class FirestoreRepository extends Repository {
 
   /** Uma única operação atômica: apaga o que saiu e grava o resto. */
   async replaceAll(data) {
+    // Antes, espera o servidor dizer quais coleções ainda não estão liberadas (no máximo alguns segundos).
+    await Promise.race([this.#firstRead, new Promise(resolve => setTimeout(resolve, FIRST_READ_WAIT_MS))]);
     const next = normalize(clone(data));
     const batch = this.#fs.writeBatch(this.#db);
     batch.set(this.#ref('config'), next.config);

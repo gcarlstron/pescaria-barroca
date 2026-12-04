@@ -3,11 +3,13 @@ rules_version = '2';
 // Regras do Firestore para o site da pescaria.
 // Cada grupo vive em grupos/<código>/..., e o código (20 letras e números aleatórios) só existe no link do grupo.
 // Quem tem o link lê e grava; ninguém consegue listar os grupos nem gravar fora das coleções do app.
+// Ao criar uma coleção nova no app, acrescente o nome na lista (e em OPTIONAL_COLLECTIONS, em js/domain/model.js).
+// Se o projeto Firebase tiver outros apps, mantenha os blocos "match" deles junto deste.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /grupos/{grupo}/{colecao}/{doc} {
       allow read, write: if grupo.size() >= 16
-        && colecao in ['trip', 'people', 'items', 'checklist', 'catches', 'schedule', 'payments'];
+        && colecao in ['trip', 'people', 'items', 'checklist', 'catches', 'schedule', 'payments', 'cars'];
     }
   }
 }

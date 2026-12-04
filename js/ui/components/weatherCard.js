@@ -1,5 +1,5 @@
 // Cartão "Previsão do tempo": automática quando possível, com o texto manual de Ajustes como reserva.
-import {dayAdvice, daySummary} from '../../domain/weather.js';
+import {bestTimes, dayAdvice, daySummary} from '../../domain/weather.js';
 import {weekdayLabel} from '../../domain/trip.js';
 import {esc, richLines} from '../html.js';
 
@@ -8,9 +8,10 @@ const dayMonth = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMon
 
 function automatic(w) {
   const days = w.days.map(day => {
-    const advice = dayAdvice(day);
+    const advice = dayAdvice(day), times = bestTimes(day);
     return `<div class="wday">
       <div class="wtop"><b>${esc(weekdayLabel(day.date))}</b><span>${esc(daySummary(day))}</span></div>
+      ${times ? `<p class="small wsun">🌅 ${times.sunrise} · 🌇 ${times.sunset} · 🎣 melhores horários: <b>${times.morning}</b> e <b>${times.evening}</b></p>` : ''}
       ${advice.length ? `<ul class="clean small wadvice">${advice.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
     </div>`;
   }).join('');

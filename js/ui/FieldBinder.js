@@ -3,8 +3,8 @@
 // e este módulo converte o valor e pede a gravação ao store. Nenhuma tela precisa tratar isso.
 import {parseNumber} from '../core/format.js';
 
-const COLLECTION_BY_PREFIX = {cfg: 'config', it: 'items', p: 'people', sch: 'schedule', ck: 'checklist'};
-const NUMERIC = new Set(['qty', 'est', 'real', 'extra', 'day']);
+const COLLECTION_BY_PREFIX = {cfg: 'config', it: 'items', p: 'people', sch: 'schedule', ck: 'checklist', car: 'cars'};
+const NUMERIC = new Set(['qty', 'est', 'real', 'extra', 'day', 'seats', 'fuel', 'tolls']);
 const REQUIRED = new Set(['name', 'text']);
 
 function readValue(el, key) {

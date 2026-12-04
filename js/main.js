@@ -9,6 +9,7 @@ import {AppStore} from './state/AppStore.js';
 import {GroupSession} from './state/GroupSession.js';
 import {UiPrefs} from './state/UiPrefs.js';
 import {App} from './ui/App.js';
+import {watchInstall} from './ui/components/installCard.js';
 import {toast} from './ui/dom.js';
 import {VIEWS} from './ui/views/index.js';
 
@@ -32,6 +33,7 @@ store.subscribe(event => {
 setInterval(() => { if (!store.isLoading) weather.refresh(store.data.config); }, 60 * 60 * 1000);
 
 app.start();
+watchInstall(() => app.requestRender());
 session.resume(location.hash);
 
 // Abrir outro link de grupo com o app já aberto troca de grupo.

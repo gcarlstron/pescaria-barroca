@@ -64,6 +64,23 @@
 .wtop{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
 .wtop b{min-width:7.5em}
 .wadvice{margin-top:4px;color:var(--amber)}
+.wsun{margin:4px 0 0;color:var(--muted)}
+.wsun b{color:var(--ink);font-weight:600}
+.tr .pix .chip{margin:4px 6px 0 0}
+.pixpanel{flex-basis:100%;display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px;padding:12px;background:var(--bg);border-radius:10px}
+.pixpanel .qr{width:200px;max-width:100%;flex:none;background:#fff;border-radius:8px;padding:6px}
+.pixpanel .qr svg{display:block;width:100%;height:auto}
+.pixinfo{flex:1 1 200px;min-width:0}
+.pixinfo p{margin:0 0 6px}
+.photo-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block}
+.small-thumb{width:44px;height:44px}
+.photo-btn{border:0;padding:0;background:none;cursor:pointer;border-radius:8px}
+.big-photo{flex-basis:100%;width:100%;max-width:480px;border-radius:10px;margin-top:6px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.album figure{margin:0;min-width:0}
+.album img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.album figcaption{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
 .payrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .payrow:last-child{border-bottom:0}
 .payrow .val{text-align:right;font-variant-numeric:tabular-nums}
