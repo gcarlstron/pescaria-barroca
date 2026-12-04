@@ -79,8 +79,6 @@ Ao criar um arquivo novo em `js/` ou `css/`, acrescente o caminho na lista `SHEL
 1. Em https://console.firebase.google.com crie um projeto e fique no plano **Spark** (sem cartão, não cobra nada).
 2. Em **Firestore Database → Criar banco de dados**, escolha `southamerica-east1 (São Paulo)` e o **modo de produção**.
 3. Na aba **Regras**, cole o conteúdo de [`firestore.rules`](firestore.rules) e publique.
-
-> O projeto `pesca-f9e04` também atende o site do enxoval (`enxoval/<grupo>/...`), e o Firestore tem um único conjunto de regras por projeto. Por isso o [`firestore.rules`](firestore.rules) traz os dois blocos e precisa ficar **igual** ao `firestore.rules` do repositório `enxoval-xubi`. Ao mudar uma coleção aqui, copie o arquivo inteiro para lá (e vice-versa) antes de colar no console.
 4. Em **Configurações do projeto → Seus apps**, adicione um app **Web** e copie o `firebaseConfig` para `js/config/firebase.js`.
 
 Os valores do `firebaseConfig` identificam o projeto e podem ficar públicos; quem protege os dados são as regras.

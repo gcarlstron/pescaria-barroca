@@ -1,27 +1,15 @@
 rules_version = '2';
 
-// ARQUIVO COMPARTILHADO: mantenha igual em
-//   pesca/firestore.rules         (repo gcarlstron/pescaria-barroca)
-//   enxoval-xubi/firestore.rules  (repo gcarlstron/enxoval-xubi)
-//
-// Regras do projeto Firebase pesca-f9e04, que atende dois sites:
-//   - pescaria-barroca: grupos/<código>/...
-//   - enxoval-xubi:     enxoval/<código>/...
-// O Firestore tem um único conjunto de regras por projeto: ao mudar, edite o bloco do seu site,
-// copie o arquivo inteiro para o outro repositório e cole este arquivo inteiro no console.
-// Cada grupo só existe no link (código de 20 letras e números aleatórios).
-// Quem tem o link lê e grava; ninguém consegue listar os grupos nem gravar fora das coleções de cada app.
+// Regras do Firestore para o site da pescaria.
+// Cada grupo vive em grupos/<código>/..., e o código (20 letras e números aleatórios) só existe no link do grupo.
+// Quem tem o link lê e grava; ninguém consegue listar os grupos nem gravar fora das coleções do app.
+// Ao criar uma coleção nova no app, acrescente o nome na lista (e em OPTIONAL_COLLECTIONS, em js/domain/model.js).
+// Se o projeto Firebase tiver outros apps, mantenha os blocos "match" deles junto deste.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Pescaria: ao criar coleção no app, acrescente aqui (e em OPTIONAL_COLLECTIONS, em js/domain/model.js).
     match /grupos/{grupo}/{colecao}/{doc} {
       allow read, write: if grupo.size() >= 16
         && colecao in ['trip', 'people', 'items', 'checklist', 'catches', 'schedule', 'payments', 'cars'];
-    }
-    // Enxoval: ao criar coleção no app, acrescente aqui (e em COLLECTIONS, em js/domain/catalog.js).
-    match /enxoval/{grupo}/{colecao}/{doc} {
-      allow read, write: if grupo.size() >= 16
-        && colecao in ['config', 'items', 'fraldas', 'mala', 'presentes', 'diario'];
     }
   }
 }
