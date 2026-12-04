@@ -3,20 +3,17 @@ import {tipsText} from '../../domain/share.js';
 import {dayLabel, hourText, numDays, phoneDigits, sortedSchedule} from '../../domain/trip.js';
 import {emptyGroupCard} from '../components/emptyGroupCard.js';
 import {licenseCard} from '../components/licenseCard.js';
+import {weatherCard} from '../components/weatherCard.js';
 import {esc, richLines} from '../html.js';
 import {withComponents} from '../View.js';
 
 function summaryCards(c) {
-  const weather = richLines(c.weather);
   return `<div class="grid3">
     <div class="card"><h3>Hospedagem${c.lodging ? ' (' + esc(c.lodging) + ')' : ''}</h3>
       ${c.arrival ? `<p><b>Chegada planejada: ${esc(dayLabel(c, 1, true))} às ${esc(hourText(c.arrival))}</b></p>` : ''}
       ${c.checkin ? `<p>Check-in: ${esc(c.checkin)}</p>` : ''}
       ${c.checkout ? `<p>Check-out: ${esc(c.checkout)}</p>` : ''}
       ${c.included ? `<p class="muted small">Incluso: ${esc(c.included)}</p>` : ''}</div>
-    <div class="card"><h3>Clima previsto</h3>
-      ${weather.map(l => `<p>${l}</p>`).join('') || '<p class="muted small">Sem previsão cadastrada.</p>'}
-      ${c.weatherNote ? `<p class="muted small">${esc(c.weatherNote)}</p>` : ''}</div>
     <div class="card"><h3>Contato & estrutura</h3>
       ${c.phone ? `<p>WhatsApp: <span style="user-select:all">${esc(c.phone)}</span></p>` : ''}
       ${c.structure ? `<p class="muted small">${esc(c.structure)}</p>` : ''}</div>
@@ -85,11 +82,11 @@ export const infoView = withComponents({
   id: 'info', label: 'Info', icon: 'ℹ️',
   render(ctx) {
     const c = ctx.data.config;
-    return emptyGroupCard.render(ctx) + summaryCards(c) + contactCard(c) + PIRACEMA
+    return emptyGroupCard.render(ctx) + summaryCards(c) + weatherCard.render(ctx) + contactCard(c) + PIRACEMA
       + licenseCard.render(ctx) + scheduleCard(ctx.data) + tipsCard(c) + notesCard(ctx);
   },
   actions: {
     copyPhone: ctx => ctx.ui.copy(ctx.data.config.phone),
-    shareTips: ctx => ctx.ui.copy(tipsText(ctx.data)),
+    shareTips: ctx => ctx.ui.copy(tipsText(ctx.data, ctx.weather.state.status === 'ok' ? ctx.weather.state.days : [])),
   },
-}, emptyGroupCard, licenseCard);
+}, emptyGroupCard, licenseCard, weatherCard);

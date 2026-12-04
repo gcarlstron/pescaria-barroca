@@ -14,7 +14,7 @@ const ERROR_MESSAGES = {
 };
 
 export class App {
-  #store; #prefs; #session; #views; #root;
+  #store; #prefs; #session; #views; #weather; #root;
   #renderQueued = false;
   #renderPending = false;
   #liveTimers = new Map();
@@ -25,17 +25,20 @@ export class App {
    * @param {import('../state/UiPrefs.js').UiPrefs} deps.prefs
    * @param {import('../state/GroupSession.js').GroupSession} deps.session
    * @param {import('./View.js').View[]} deps.views
+   * @param {import('../data/WeatherService.js').WeatherService} deps.weather
    */
-  constructor({store, prefs, session, views}) {
+  constructor({store, prefs, session, views, weather}) {
     this.#store = store;
     this.#prefs = prefs;
     this.#session = session;
     this.#views = views;
+    this.#weather = weather;
     this.#root = $('#app');
   }
 
   start() {
     this.#store.subscribe((event, payload) => event === 'change' ? this.requestRender() : this.#showError(payload));
+    this.#weather.subscribe(() => this.requestRender());
     this.#bindEvents();
     setInterval(() => this.#renderCountdown(), 60000);
     this.render();
@@ -54,6 +57,10 @@ export class App {
       prefs: this.#prefs,
       session: this.#session,
       canWrite: this.#store.canWrite,
+      weather: {
+        state: this.#weather.state,
+        refresh: () => this.#store.data && this.#weather.refresh(this.#store.data.config, {force: true}),
+      },
       ui: {toast, confirm: confirmDialog, copy: copyText, download: downloadJson, pickFile: pickTextFile},
       nav: {goTo: tab => this.#goTo(tab), render: () => this.render()},
     };

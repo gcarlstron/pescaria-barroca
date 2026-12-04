@@ -4,6 +4,8 @@ export const STORAGE_KEYS = {
   data: 'pesca-barroca-v2',     // dados da viagem quando não há grupo
   ui: 'pesca-barroca-ui',       // preferências de tela deste aparelho
   group: 'pesca-barroca-grupo', // código do grupo em que este aparelho entrou
+  weather: 'pesca-barroca-clima',  // última previsão do tempo buscada
+  places: 'pesca-barroca-locais',  // coordenadas das cidades já buscadas
 };
 
 export const storage = {

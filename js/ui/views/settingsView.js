@@ -33,7 +33,8 @@ function tripCard(ctx) {
       ${f('mapsQuery', 'Busca no Google Maps / Waze', {full: true})}
       ${f('included', 'O que está incluso', {full: true, area: true, rows: 2})}
       ${f('structure', 'Estrutura do local', {full: true, area: true, rows: 2})}
-      ${f('weather', 'Clima previsto (uma linha por dia)', {full: true, area: true, rows: 3})}
+      ${f('coords', 'Coordenadas para a previsão do tempo (opcional; vazio usa a cidade)', {full: true, placeholder: '-23.93, -47.07'})}
+      ${f('weather', 'Clima manual (aparece quando não há previsão automática; uma linha por dia)', {full: true, area: true, rows: 3})}
       ${f('weatherNote', 'Observação do clima', {full: true})}
     </div>
   </div>`;

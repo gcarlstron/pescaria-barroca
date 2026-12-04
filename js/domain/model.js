@@ -12,6 +12,7 @@ export const OPTIONAL_COLLECTIONS = ['payments'];
 export const CONFIG_BLANK = {
   title: '', city: '', place: '', lodging: '', dateStart: '', dateEnd: '', arrival: '', checkin: '', checkout: '',
   included: '', phone: '', structure: '', mapsQuery: '', weather: '', weatherNote: '', tips: '', notes: '',
+  coords: '', // opcional: "-23.93, -47.07" para a previsão do tempo; vazio usa a cidade
 };
 
 /**

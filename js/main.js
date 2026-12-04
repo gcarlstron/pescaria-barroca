@@ -4,6 +4,7 @@ import {FIREBASE_CONFIG} from './config/firebase.js';
 import {FirestoreRepository} from './data/FirestoreRepository.js';
 import {codeFromText, GroupMembership} from './data/groupLink.js';
 import {LocalRepository} from './data/LocalRepository.js';
+import {WeatherService} from './data/WeatherService.js';
 import {AppStore} from './state/AppStore.js';
 import {GroupSession} from './state/GroupSession.js';
 import {UiPrefs} from './state/UiPrefs.js';
@@ -20,7 +21,15 @@ const session = new GroupSession({
   connectRemote: code => FirestoreRepository.connect(code),
   enabled: !!FIREBASE_CONFIG,
 });
-const app = new App({store, prefs, session, views: VIEWS});
+const weather = new WeatherService();
+const app = new App({store, prefs, session, views: VIEWS, weather});
+
+// Previsão do tempo: busca quando os dados chegam (e de novo se a cidade ou as datas mudarem) e a cada hora.
+// Precisa escutar antes de abrir o grupo: no modo aparelho os dados chegam na mesma hora.
+store.subscribe(event => {
+  if (event === 'change' && !store.isLoading) weather.refreshIfNeeded(store.data.config);
+});
+setInterval(() => { if (!store.isLoading) weather.refresh(store.data.config); }, 60 * 60 * 1000);
 
 app.start();
 session.resume(location.hash);

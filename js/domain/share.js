@@ -5,16 +5,22 @@ import {GROUP, PERSONAL, groupsOf, isPending, personalProgress, scopeOf} from '.
 import {paymentsNewestFirst, settlement, subtotal, transfers} from './finance.js';
 import {missingLicenses} from './license.js';
 import {personName, sortedPeople, whoName} from './people.js';
-import {dateRange, dayLabel, hourText} from './trip.js';
+import {dateRange, dayLabel, hourText, weekdayLabel} from './trip.js';
+import {daySummary} from './weather.js';
 
 const tripTitle = data => data.config.title || 'Pescaria';
 
-export function tipsText(data) {
+/** @param {Array} [forecast] dias da previsão automática (domain/weather), quando houver */
+export function tipsText(data, forecast = []) {
   const c = data.config;
   const lines = [`🎣 *${tripTitle(data)}*`];
   const when = [c.city, dateRange(c)].filter(Boolean).join(' · ');
   if (when) lines.push('📍 ' + when);
   if (c.arrival) lines.push(`🚗 Chegada: ${dayLabel(c, 1, true)} às *${hourText(c.arrival)}*${c.checkout ? ' · check-out ' + c.checkout : ''}`);
+  if (forecast.length) {
+    lines.push('', '🌦️ *Previsão do tempo:*');
+    forecast.forEach(d => lines.push(`• ${weekdayLabel(d.date, true)}: ${daySummary(d)}`));
+  }
   lines.push('', '⚠️ *Piracema:* nativas (traíra, lambari selvagem, jundiá, robalo) voltam para a água. Não nativas: até 10 kg + 1 exemplar por pescador.');
   const missing = missingLicenses(data);
   lines.push('🪪 *Licença:* só vara de mão não precisa. Com molinete/carretilha precisa: gov.br, "Solicitar Licença de Pescador Amador", modalidade desembarcada (R$ 20).'

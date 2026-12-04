@@ -40,6 +40,14 @@ export function dayLabel(config, k, short = false) {
   return (short ? name.slice(0, 3).toLowerCase() : name) + ' ' + dayMonth(d);
 }
 
+/** "2026-12-12" → "Sábado 12/12" (ou "sáb 12/12", curto). */
+export function weekdayLabel(isoDate, short = false) {
+  const d = parseDate(isoDate);
+  if (!d) return isoDate || '';
+  const name = WEEKDAYS[d.getDay()];
+  return (short ? name.slice(0, 3).toLowerCase() : name) + ' ' + dayMonth(d);
+}
+
 /** "08:00" → "8h", "08:30" → "8h30". */
 export function hourText(t) {
   const m = /^(\d{1,2}):(\d{2})/.exec(t || '');

@@ -11,6 +11,7 @@
  * @property {import('../state/UiPrefs.js').UiPrefs} prefs
  * @property {import('../state/GroupSession.js').GroupSession} session
  * @property {boolean} canWrite
+ * @property {{state: import('../data/WeatherService.js').WeatherState, refresh: () => void}} weather
  * @property {{toast: Function, confirm: Function, copy: Function, download: Function, pickFile: Function}} ui
  * @property {{goTo: (tab: string) => void, render: () => void}} nav
  */
