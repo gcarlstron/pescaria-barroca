@@ -6,7 +6,7 @@ import {paymentsNewestFirst, settlement, subtotal, transfers} from './finance.js
 import {missingLicenses} from './license.js';
 import {personName, sortedPeople, whoName} from './people.js';
 import {dateRange, dayLabel, hourText, weekdayLabel} from './trip.js';
-import {daySummary} from './weather.js';
+import {bestWindows, daySummary, windowLabel} from './weather.js';
 
 const tripTitle = data => data.config.title || 'Pescaria';
 
@@ -19,7 +19,11 @@ export function tipsText(data, forecast = []) {
   if (c.arrival) lines.push(`🚗 Chegada: ${dayLabel(c, 1, true)} às *${hourText(c.arrival)}*${c.checkout ? ' · check-out ' + c.checkout : ''}`);
   if (forecast.length) {
     lines.push('', '🌦️ *Previsão do tempo:*');
-    forecast.forEach(d => lines.push(`• ${weekdayLabel(d.date, true)}: ${daySummary(d)}`));
+    forecast.forEach(d => {
+      lines.push(`• ${weekdayLabel(d.date, true)}: ${daySummary(d)}`);
+      const best = d.hours?.length ? bestWindows(d) : [];
+      if (best.length) lines.push(`  🎣 melhores horários: ${best.map(windowLabel).join(', ')}`);
+    });
   }
   lines.push('', '⚠️ *Piracema:* nativas (traíra, lambari selvagem, jundiá, robalo) voltam para a água. Não nativas: até 10 kg + 1 exemplar por pescador.');
   const missing = missingLicenses(data);

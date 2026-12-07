@@ -7,6 +7,7 @@ import {cityQuery, forecastWindow, parseCoordinates, parseForecast} from '../dom
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const DAILY = 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,sunrise,sunset';
+const HOURLY = 'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,cloud_cover,pressure_msl';
 const TIMEZONE = 'America/Sao_Paulo';
 /** Previsão guardada há menos que isso é reaproveitada sem consultar de novo. */
 const FRESH_MS = 60 * 60 * 1000;
@@ -66,7 +67,7 @@ export class WeatherService {
     const spot = await this.#locate(config);
     if (!spot) return this.#set({status: 'no-place'});
     const params = new URLSearchParams({
-      latitude: spot.lat, longitude: spot.lon, daily: DAILY, timezone: TIMEZONE, start_date: win.start, end_date: win.end,
+      latitude: spot.lat, longitude: spot.lon, daily: DAILY, hourly: HOURLY, timezone: TIMEZONE, start_date: win.start, end_date: win.end,
     });
     const days = parseForecast(await this.#json(`${FORECAST_URL}?${params}`));
     const record = {key, days, place: spot.place, fetchedAt: this.#now().getTime()};
@@ -98,8 +99,8 @@ export class WeatherService {
 
   #saved() { return this.#storage.readJson(STORAGE_KEYS.weather); }
 
-  /** O "v2" muda quando o formato guardado muda (v2 = com nascer e pôr do sol), para não reaproveitar o antigo. */
-  #key(config) { return ['v2', config.city, config.coords, config.dateStart, config.dateEnd].join('|'); }
+  /** A versão muda quando o formato guardado muda (v3 = com previsão por hora), para não reaproveitar o antigo. */
+  #key(config) { return ['v3', config.city, config.coords, config.dateStart, config.dateEnd].join('|'); }
 
   #set(state) {
     this.state = state;

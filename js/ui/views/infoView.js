@@ -85,6 +85,7 @@ export const infoView = withComponents({
     return emptyGroupCard.render(ctx) + summaryCards(c) + weatherCard.render(ctx) + contactCard(c) + PIRACEMA
       + licenseCard.render(ctx) + scheduleCard(ctx.data) + tipsCard(c) + notesCard(ctx);
   },
+  onToggle: (ctx, details) => weatherCard.onToggle(ctx, details),
   actions: {
     copyPhone: ctx => ctx.ui.copy(ctx.data.config.phone),
     shareTips: ctx => ctx.ui.copy(tipsText(ctx.data, ctx.weather.state.status === 'ok' ? ctx.weather.state.days : [])),

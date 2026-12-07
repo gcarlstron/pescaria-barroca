@@ -2,7 +2,7 @@
 // - Arquivos do site: busca na rede primeiro (sempre a versão nova) e usa a cópia guardada se estiver sem sinal.
 // - SDK do Firebase (endereço com versão fixa, nunca muda): usa a cópia guardada direto.
 // - Os dados do Firestore não passam por aqui: o próprio Firebase guarda e sincroniza.
-const CACHE = 'pescaria-v4';
+const CACHE = 'pescaria-v5';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
